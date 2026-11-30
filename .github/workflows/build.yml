@@ -102,3 +102,8 @@ jobs:
           # for the client's restore of Bateka.UI (RUN --mount=type=secret); the API ignores it
           secrets: |
             github_token=${{ secrets.GITHUB_TOKEN }}
+          # Version stamp: 1.0.<run_number>+<commit> in the assemblies (Directory.Build.props), shown as
+          # "1.0.142 · a1b2c3d" (= the :sha- tag) by GET api/version, /internal/stats and the account menu.
+          build-args: |
+            BUILD_NUMBER=${{ github.run_number }}
+            GIT_SHA=${{ github.sha }}
