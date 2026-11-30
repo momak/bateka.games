@@ -1,0 +1,14 @@
+<Project>
+
+	<!-- App version for every project in the solution: <VersionPrefix>.<BuildNumber>+<commit>.
+	     CI (Dockerfiles, from build.yml) passes -p:BuildNumber=<run_number> -p:SourceRevisionId=<commit>,
+	     so a deployed build reads 1.0.142+a1b2c3d…; shown as "1.0.142 · a1b2c3d" (same short commit as
+	     the image's :sha- tag). Local builds are <VersionPrefix>.0-local.
+	     Bump VersionPrefix here for a big change; the workflow doesn't change. Same scheme as Bateka.UI and fit. -->
+	<PropertyGroup>
+		<VersionPrefix>1.0</VersionPrefix>
+		<Version Condition="'$(BuildNumber)' == ''">$(VersionPrefix).0-local</Version>
+		<Version Condition="'$(BuildNumber)' != ''">$(VersionPrefix).$(BuildNumber)</Version>
+	</PropertyGroup>
+
+</Project>

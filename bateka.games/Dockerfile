@@ -7,7 +7,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
-COPY nuget.config ./
+COPY nuget.config Directory.Build.props ./
 COPY bateka.games.Engine/bateka.games.Engine.csproj bateka.games.Engine/
 COPY bateka.games.Shared/bateka.games.Shared.csproj bateka.games.Shared/
 COPY bateka.games/bateka.games.csproj bateka.games/
@@ -20,7 +20,11 @@ RUN --mount=type=secret,id=github_token,required=true \
 COPY bateka.games.Engine/ bateka.games.Engine/
 COPY bateka.games.Shared/ bateka.games.Shared/
 COPY bateka.games/ bateka.games/
-RUN dotnet publish bateka.games/bateka.games.csproj -c Release -o /publish --no-restore
+# Version stamp from the workflow (empty locally → <VersionPrefix>.0-local, see Directory.Build.props).
+ARG BUILD_NUMBER=
+ARG GIT_SHA=
+RUN dotnet publish bateka.games/bateka.games.csproj -c Release -o /publish --no-restore \
+    -p:BuildNumber=$BUILD_NUMBER -p:SourceRevisionId=$GIT_SHA
 
 # --- Runtime: plain nginx, no .NET runtime needed for static files ---
 FROM nginx:1.29-alpine AS runtime

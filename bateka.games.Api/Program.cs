@@ -1,4 +1,5 @@
 using bateka.games.Api.Extensions;
+using bateka.games.Api.Versioning;
 using bateka.games.Data.Extensions;
 using bateka.games.Repositories.Extensions;
 using bateka.games.Services.Extensions;
@@ -39,6 +40,9 @@ try
 
     // Name only — the connection string itself carries the password.
     Log.Information("Database : {Database}", new NpgsqlConnectionStringBuilder(dataSettings.DatabaseConnection).Database);
+
+    // Which build runs — the short commit matches the image's :sha- tag.
+    Log.Information("Version  : {Version}", AppVersion.Current);
 
     // Health endpoints and the stats for Bateka.Healthchecks: first, so they answer without the
     // API key / user (not routed by Bateka.BFF, so not public) and aren't request-logged every minute.

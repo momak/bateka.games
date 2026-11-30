@@ -11,7 +11,7 @@
 
 	<ItemGroup>
 		<!-- Shared Bateka UI, from GitHub Packages (see nuget.config in the repo root). -->
-		<PackageReference Include="Bateka.UI" Version="1.3.*" />
+		<PackageReference Include="Bateka.UI" Version="1.4.*" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="11.0.0" PrivateAssets="all" />
 		<!-- Online matches: live moves from games-api's hub (same version as Bateka.AI). -->

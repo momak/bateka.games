@@ -10,6 +10,7 @@ USER $APP_UID
 # Stage 2: restore (separate layer = cached unless a .csproj changes)
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS restore
 WORKDIR /src
+COPY ["Directory.Build.props", "./"]
 COPY ["bateka.games.Engine/bateka.games.Engine.csproj", "bateka.games.Engine/"]
 COPY ["bateka.games.Shared/bateka.games.Shared.csproj", "bateka.games.Shared/"]
 COPY ["bateka.games.Domain/bateka.games.Domain.csproj", "bateka.games.Domain/"]
@@ -35,7 +36,11 @@ RUN dotnet build "./bateka.games.Api.csproj" -c $BUILD_CONFIGURATION -o /app/bui
 # Stage 4: publish
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./bateka.games.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish --no-restore /p:UseAppHost=false
+# Version stamp from the workflow (empty locally → <VersionPrefix>.0-local, see Directory.Build.props).
+ARG BUILD_NUMBER=
+ARG GIT_SHA=
+RUN dotnet publish "./bateka.games.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish --no-restore /p:UseAppHost=false \
+    -p:BuildNumber=$BUILD_NUMBER -p:SourceRevisionId=$GIT_SHA
 
 # Stage 5: final runtime image
 FROM base AS final

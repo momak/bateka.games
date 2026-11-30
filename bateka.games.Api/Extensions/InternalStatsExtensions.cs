@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using bateka.games.Api.Stats;
+using bateka.games.Api.Versioning;
 
 namespace bateka.games.Api.Extensions;
 
@@ -26,6 +27,6 @@ public static class InternalStatsExtensions
             var provider = context.RequestServices.GetRequiredService<GamesStatsProvider>();
             var stats = await provider.GetAsync(context.RequestAborted);
             await context.Response.WriteAsJsonAsync(
-                new InternalStatsResponse(DateTime.UtcNow, stats), JsonOptions, context.RequestAborted);
+                new InternalStatsResponse(DateTime.UtcNow, stats, AppVersion.Current), JsonOptions, context.RequestAborted);
         }));
 }
