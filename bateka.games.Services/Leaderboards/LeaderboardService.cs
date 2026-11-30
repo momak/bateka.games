@@ -28,7 +28,7 @@ public sealed class LeaderboardService(IGameResultRepository results, ICurrentUs
     {
         GameKind.Snake or GameKind.Mastermind when difficulty is null && pairs is null => new(game, null, null),
         GameKind.Memory when difficulty is null && pairs is { } p && MemoryRules.IsValidSize(p) => new(game, null, p),
-        GameKind.TicTacToe or GameKind.ConnectFour when pairs is null && difficulty is { } d && Enum.IsDefined(d) => new(game, d, null),
+        GameKind.TicTacToe or GameKind.ConnectFour or GameKind.DotsAndBoxes when pairs is null && difficulty is { } d && Enum.IsDefined(d) => new(game, d, null),
         _ => null
     };
 

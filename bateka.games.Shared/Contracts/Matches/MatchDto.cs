@@ -11,6 +11,10 @@ public sealed record MatchDto
 {
     public Guid Id { get; init; }
     public GameKind Game { get; init; }
+
+    /// <summary>Dots and Boxes: boxes per side. Null for the other games.</summary>
+    public int? BoardSize { get; init; }
+
     public MatchStatus Status { get; init; }
 
     /// <summary>Who sent the invite.</summary>
@@ -22,13 +26,13 @@ public sealed record MatchDto
     /// <summary>The only player who may join (a direct invite or a rematch); null = anyone with the link.</summary>
     public string? Invited { get; init; }
 
-    /// <summary>Who moves first (X / Red), picked at random when the opponent joins.</summary>
+    /// <summary>Who moves first (X / Red / blue), picked at random when the opponent joins.</summary>
     public string? FirstPlayer { get; init; }
 
     /// <summary>Whose turn it is; null unless playing.</summary>
     public string? PlayerToMove { get; init; }
 
-    /// <summary>Every move so far, in order: a square (0–8) or a column (0–6).</summary>
+    /// <summary>Every move so far, in order: a square (0–8), a column (0–6) or a line (Dots and Boxes).</summary>
     public IReadOnlyList<int> Moves { get; init; } = [];
 
     /// <summary>Time for each move (one of <c>MatchLimits.MoveSecondsOptions</c>).</summary>

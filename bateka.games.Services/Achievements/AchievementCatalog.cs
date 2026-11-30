@@ -24,6 +24,7 @@ public static class AchievementCatalog
     private const int MindReaderColours = 6;
     private const int MastermindColumns = 5;
     private const int MastermindColours = 8;
+    private const int ChainMasterSize = 5;
 
     public static readonly IReadOnlyList<AchievementDefinition> All =
     [
@@ -77,6 +78,16 @@ public static class AchievementCatalog
             $"Crack a code of {MastermindColumns}+ columns, {MastermindColours} colours, repeats on.",
             c => c.Results.Any(r => r.Game == GameKind.Mastermind && r.Outcome == GameOutcome.Win
                                     && r.Columns >= MastermindColumns && r.Colours >= MastermindColours && r.AllowRepeats == true)),
+
+        // Dots and Boxes
+        new("dab.first-win", "🔲", "Boxed In", "Win your first Dots and Boxes game.",
+            c => c.Stats.DotsAndBoxes.Wins >= 1),
+        new("dab.chain-master", "⛓️", "Chain Master",
+            $"Beat the computer on Hard on a {ChainMasterSize}×{ChainMasterSize} board.",
+            c => c.Results.Any(r => r.Game == GameKind.DotsAndBoxes && r.Outcome == GameOutcome.Win
+                                    && r.Difficulty == Difficulty.Hard && r.Columns >= ChainMasterSize)),
+        new("dab.clean-sweep", "🧹", "Clean Sweep", "Win every box of a Dots and Boxes game.",
+            c => c.Results.Any(r => r.Game == GameKind.DotsAndBoxes && r.Columns is { } size && r.Score == size * size)),
 
         // Every game
         new("all.gamer", "🎮", "Gamer", "Play all four games at least once.",

@@ -9,19 +9,20 @@ namespace bateka.games.Shared.Contracts.Results;
 /// Snake: Score, Length. Memory: Pairs, Moves, DurationMs. Tic Tac Toe and Connect Four (against
 /// the computer only): Difficulty, Moves. Mastermind: Columns, Colours, AllowRepeats, GuessLimit,
 /// Moves (guesses used), DurationMs — its points are worked out by the API, never sent.
+/// Dots and Boxes (against the computer only): Difficulty, Columns (boxes per side), Score (your boxes).
 /// </summary>
 public sealed class RecordGameResultRequest
 {
     public GameKind Game { get; init; }
     public GameOutcome Outcome { get; init; }
 
-    /// <summary>Tic Tac Toe and Connect Four.</summary>
+    /// <summary>Tic Tac Toe, Connect Four and Dots and Boxes.</summary>
     public Difficulty? Difficulty { get; init; }
 
     /// <summary>Memory: the board size.</summary>
     public int? Pairs { get; init; }
 
-    /// <summary>Snake: points.</summary>
+    /// <summary>Snake: points. Dots and Boxes: the boxes you won (the computer has the rest).</summary>
     public int? Score { get; init; }
 
     /// <summary>Snake: cells long at the end.</summary>
@@ -36,7 +37,7 @@ public sealed class RecordGameResultRequest
     /// <summary>Memory and Mastermind: how long it took.</summary>
     public int? DurationMs { get; init; }
 
-    /// <summary>Mastermind: the board — code length.</summary>
+    /// <summary>Mastermind: the board — code length. Dots and Boxes: boxes per side (3, 4 or 5).</summary>
     public int? Columns { get; init; }
 
     /// <summary>Mastermind: the board — colours to choose from.</summary>

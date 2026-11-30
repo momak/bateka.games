@@ -5,8 +5,8 @@ using bateka.games.Shared.Contracts.Leaderboards;
 namespace bateka.games.Services.Boards;
 
 /// <summary>
-/// How a board ranks players. Snake: best score. Memory: fewest moves, then fastest. Tic Tac Toe and
-/// Connect Four: most wins, then best win rate. Mastermind: the best solve's points, then its time —
+/// How a board ranks players. Snake: best score. Memory: fewest moves, then fastest. Tic Tac Toe,
+/// Connect Four and Dots and Boxes: most wins, then best win rate. Mastermind: the best solve's points, then its time —
 /// only solved games put you on it. A tie goes to whoever got there first.
 /// </summary>
 public static class BoardRules

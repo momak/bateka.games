@@ -9,6 +9,7 @@ public static class MatchMapper
     {
         Id = match.Id,
         Game = match.Game,
+        BoardSize = match.BoardSize,
         Status = match.Status,
         Creator = match.CreatorId,
         Opponent = match.OpponentId,

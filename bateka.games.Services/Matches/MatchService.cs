@@ -32,7 +32,7 @@ public sealed class MatchService(
             if (!(await players.ListKnownAsync(ct)).Contains(invited)) return ServiceError.Invalid(MatchMessages.UnknownPlayer);
         }
 
-        var match = NewInvite(request.Game, request.MoveSeconds, invited);
+        var match = NewInvite(request.Game, request.BoardSize, request.MoveSeconds, invited);
         matches.Add(match);
         await matches.TrySaveChangesAsync(ct); // a new row can't conflict
 
@@ -53,7 +53,7 @@ public sealed class MatchService(
 
         if (finished.RematchId is { } existing) return await GetAsync(existing, ct);
 
-        var rematch = NewInvite(finished.Game, finished.MoveSeconds, MatchPlayers.Other(finished, me));
+        var rematch = NewInvite(finished.Game, finished.BoardSize, finished.MoveSeconds, MatchPlayers.Other(finished, me));
         finished.RematchId = rematch.Id;
         matches.Add(rematch);
 
@@ -140,7 +140,7 @@ public sealed class MatchService(
 
         if (MatchPlayers.ToMove(match) != me) return ServiceError.Invalid(MatchMessages.NotYourTurn);
 
-        switch (MatchRules.Check(match.Game, match.Moves, request.Move))
+        switch (MatchRules.Check(match.Game, match.Moves, request.Move, match.BoardSize))
         {
             case MatchMoveCheck.OffTheBoard: return ServiceError.Invalid(MatchMessages.OffTheBoard);
             case MatchMoveCheck.Taken: return ServiceError.Invalid(MatchMessages.Taken);
@@ -150,7 +150,7 @@ public sealed class MatchService(
         var now = Now;
         match.Moves = [.. match.Moves, request.Move];
 
-        var position = MatchRules.Replay(match.Game, match.Moves);
+        var position = MatchRules.Replay(match.Game, match.Moves, match.BoardSize);
         if (position.Winner is { } side)
         {
             MatchEnding.Finish(match, MatchPlayers.InSeat(match, side), MatchEndReason.Won, now);
@@ -161,6 +161,7 @@ public sealed class MatchService(
         }
         else
         {
+            // a fresh clock for whoever moves next — the same player again after closing a box
             match.MoveDeadline = now.AddSeconds(match.MoveSeconds);
         }
 
@@ -195,10 +196,11 @@ public sealed class MatchService(
 
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
-    private Match NewInvite(GameKind game, int moveSeconds, string? invited) => new()
+    private Match NewInvite(GameKind game, int? boardSize, int moveSeconds, string? invited) => new()
     {
         Id = Guid.NewGuid(),
         Game = game,
+        BoardSize = boardSize,
         Status = MatchStatus.Waiting,
         CreatorId = currentUser.UserId,
         InvitedId = invited,

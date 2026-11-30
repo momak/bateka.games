@@ -34,6 +34,14 @@ public static class Players
             r.GuessLimit = 10;
         });
 
+    /// <summary>A Dots and Boxes game against the computer: <paramref name="boxes"/> of size² are yours.</summary>
+    public static GameResult DotsAndBoxes(string player, int boxes, int minute, int size = 4, Difficulty difficulty = Difficulty.Hard)
+    {
+        var total = size * size;
+        var outcome = boxes * 2 > total ? GameOutcome.Win : boxes * 2 == total ? GameOutcome.Draw : GameOutcome.Loss;
+        return New(player, GameKind.DotsAndBoxes, outcome, minute, r => { r.Score = boxes; r.Columns = size; r.Difficulty = difficulty; });
+    }
+
     private static GameResult New(string player, GameKind game, GameOutcome outcome, int minute, Action<GameResult> fill)
     {
         var result = new GameResult { Id = Guid.NewGuid(), UserId = player, Game = game, Outcome = outcome, PlayedAt = At(minute) };

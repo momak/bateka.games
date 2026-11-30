@@ -21,7 +21,8 @@ public static class GameStatsCalculator
             Memory(byGame[GameKind.Memory]),
             TicTacToe(byGame[GameKind.TicTacToe]),
             ConnectFour(byGame[GameKind.ConnectFour]),
-            Mastermind(byGame[GameKind.Mastermind]));
+            Mastermind(byGame[GameKind.Mastermind]),
+            DotsAndBoxes(byGame[GameKind.DotsAndBoxes]));
     }
 
     private static SnakeStatsDto Snake(IEnumerable<GameResult> games)
@@ -79,6 +80,20 @@ public static class GameStatsCalculator
 
     private static ConnectFourStatsDto ConnectFour(IEnumerable<GameResult> games)
     {
+        var (played, wins, losses, draws, streak, longest) = Record(games);
+        return new ConnectFourStatsDto(played, wins, losses, draws, streak, longest);
+    }
+
+    private static DotsAndBoxesStatsDto DotsAndBoxes(IEnumerable<GameResult> games)
+    {
+        var list = games.ToList();
+        var (played, wins, losses, draws, streak, longest) = Record(list);
+        return new DotsAndBoxesStatsDto(played, wins, losses, draws, streak, longest, list.Sum(g => g.Score ?? 0));
+    }
+
+    /// <summary>Wins, losses, draws and win streaks, in the order the games were played.</summary>
+    private static (int Played, int Wins, int Losses, int Draws, int Streak, int Longest) Record(IEnumerable<GameResult> games)
+    {
         int played = 0, wins = 0, losses = 0, draws = 0, streak = 0, longest = 0;
 
         foreach (var game in games.OrderBy(g => g.PlayedAt))
@@ -102,6 +117,6 @@ public static class GameStatsCalculator
             }
         }
 
-        return new ConnectFourStatsDto(played, wins, losses, draws, streak, longest);
+        return (played, wins, losses, draws, streak, longest);
     }
 }

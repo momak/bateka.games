@@ -6,5 +6,6 @@ public enum GameKind
     Memory,
     TicTacToe,
     ConnectFour,
-    Mastermind
+    Mastermind,
+    DotsAndBoxes
 }

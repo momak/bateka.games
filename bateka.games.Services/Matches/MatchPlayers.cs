@@ -28,7 +28,9 @@ public static class MatchPlayers
 
     /// <summary>Whose turn it is; null unless playing.</summary>
     public static string? ToMove(Match match) =>
-        match.Status == MatchStatus.Playing ? InSeat(match, MatchRules.SideToMove(match.Moves.Count)) : null;
+        match.Status == MatchStatus.Playing
+            ? InSeat(match, MatchRules.SideToMove(match.Game, match.Moves, match.BoardSize))
+            : null;
 
     private static string? SecondPlayer(Match match) =>
         match.FirstPlayerId is null ? null : Other(match, match.FirstPlayerId);

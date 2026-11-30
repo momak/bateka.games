@@ -14,6 +14,10 @@ public class Match
     public Guid Id { get; set; }
 
     public GameKind Game { get; set; }
+
+    /// <summary>Dots and Boxes: boxes per side (3, 4 or 5). Null for the other games.</summary>
+    public int? BoardSize { get; set; }
+
     public MatchStatus Status { get; set; }
 
     /// <summary>Username from Bateka.BFF (X-Bateka-User) of whoever created the invite.</summary>
@@ -28,7 +32,7 @@ public class Match
     /// </summary>
     public string? InvitedId { get; set; }
 
-    /// <summary>X / Red — picked at random when the opponent joins.</summary>
+    /// <summary>X / Red / blue — picked at random when the opponent joins.</summary>
     public string? FirstPlayerId { get; set; }
 
     /// <summary>Every move in order. Replace the list when adding one (EF compares lists by value).</summary>
