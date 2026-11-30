@@ -18,8 +18,11 @@ public partial class OnlineMatchStarter : BusyComponentBase
     /// <summary>The select's "nobody in particular" value (MudSelect needs a non-null one).</summary>
     private const string AnyoneWithTheLink = "";
 
-    /// <summary>Tic Tac Toe or Connect Four.</summary>
+    /// <summary>Tic Tac Toe, Connect Four or Dots and Boxes.</summary>
     [Parameter, EditorRequired] public GameKind Game { get; set; }
+
+    /// <summary>Dots and Boxes: the board size picked on its page (boxes per side).</summary>
+    [Parameter] public int? BoardSize { get; set; }
 
     private int _moveSeconds = MatchLimits.OneMinute;
     private string _opponent = AnyoneWithTheLink;
@@ -35,6 +38,7 @@ public partial class OnlineMatchStarter : BusyComponentBase
         var request = new CreateMatchRequest
         {
             Game = Game,
+            BoardSize = BoardSize,
             MoveSeconds = _moveSeconds,
             Opponent = _opponent == AnyoneWithTheLink ? null : _opponent
         };

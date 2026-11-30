@@ -16,8 +16,11 @@ internal sealed class TicTacToeMatchBoard : IMatchBoard
         return _board[move] == CellState.Empty ? MatchMoveCheck.Ok : MatchMoveCheck.Taken;
     }
 
-    public void Play(int move, MatchSide side) =>
+    public bool Play(int move, MatchSide side)
+    {
         _board[move] = side == MatchSide.First ? CellState.X : CellState.O;
+        return false;
+    }
 
     public MatchSide? Winner() => ToSide(TicTacToeBoard.Winner(_board));
 

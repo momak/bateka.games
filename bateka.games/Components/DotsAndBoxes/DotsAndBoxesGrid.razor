@@ -1,0 +1,44 @@
+@* The board as an SVG: dots, lines (each with a wide invisible touch area) and boxes filled with
+   their owner's colour. Used against the computer and in online matches. *@
+<svg class="dab-board @(Enabled ? "dab-board--enabled" : null)" viewBox="0 0 @Extent @Extent"
+     role="img" aria-label="Dots and Boxes board">
+
+    @for (var box = 0; box < Board.BoxCount; box++)
+    {
+        var (x, y) = BoxCorner(box);
+        var owner = Board.Owner(box);
+        if (owner != DotsPlayer.None)
+        {
+            @* inside <g>: a bare <text> right after code would be Razor's own <text> tag *@
+            <g>
+                <rect class="dab-box dab-box--@SideClass(owner)" x="@x" y="@y" width="@Cell" height="@Cell" rx="6" />
+                <text class="dab-box-label dab-box-label--@SideClass(owner)" x="@(x + Cell / 2)" y="@(y + Cell / 2)">@Initial(owner)</text>
+            </g>
+        }
+    }
+
+    @for (var line = 0; line < Board.LineCount; line++)
+    {
+        var index = line;
+        var (x1, y1, x2, y2) = Ends(line);
+        if (Board.IsDrawn(line))
+        {
+            <line class="@DrawnClass(line)" x1="@x1" y1="@y1" x2="@x2" y2="@y2" />
+        }
+        else
+        {
+            <g class="dab-slot" @onclick="() => OnSlotClickAsync(index)">
+                <line class="dab-line dab-line--empty" x1="@x1" y1="@y1" x2="@x2" y2="@y2" />
+                <line class="dab-hit" x1="@Inset(x1, x2)" y1="@Inset(y1, y2)" x2="@Inset(x2, x1)" y2="@Inset(y2, y1)" />
+            </g>
+        }
+    }
+
+    @for (var row = 0; row <= Board.Size; row++)
+    {
+        for (var col = 0; col <= Board.Size; col++)
+        {
+            <circle class="dab-dot" cx="@(Margin + col * Cell)" cy="@(Margin + row * Cell)" r="7" />
+        }
+    }
+</svg>

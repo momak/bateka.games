@@ -25,16 +25,27 @@ public static class MatchFormat
         return $"{(int)left.TotalMinutes}:{left.Seconds:00}";
     }
 
+    /// <summary>"Connect Four", "Dots and Boxes 4×4".</summary>
+    public static string GameName(MatchDto match) =>
+        match.BoardSize is { } size ? $"{GameNames.Of(match.Game)} {size}×{size}" : GameNames.Of(match.Game);
+
+    /// <summary>The player in the other seat from <paramref name="player"/>.</summary>
+    public static string? OtherPlayer(MatchDto match, string? player) =>
+        match.Creator == player ? match.Opponent : match.Creator;
+
     public static string? OpponentOf(MatchDto match, string me) =>
         match.Creator == me ? match.Opponent : match.Creator;
 
-    /// <summary>"X — you move first" / "O" / "Red …" for the player's own seat.</summary>
+    /// <summary>"X — you move first" / "O" / "Red …" / "blue …" for the player's own seat.</summary>
     public static string YourSeat(MatchDto match, string me)
     {
         var first = match.FirstPlayer == me;
-        var mark = match.Game == GameKind.TicTacToe
-            ? (first ? "X" : "O")
-            : (first ? "Red" : "Yellow");
+        var mark = match.Game switch
+        {
+            GameKind.TicTacToe => first ? "X" : "O",
+            GameKind.DotsAndBoxes => first ? "blue" : "red",
+            _ => first ? "Red" : "Yellow"
+        };
         return first ? $"You play {mark} and move first" : $"You play {mark}";
     }
 

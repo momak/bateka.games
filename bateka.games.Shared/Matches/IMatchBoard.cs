@@ -5,8 +5,11 @@ internal interface IMatchBoard
 {
     MatchMoveCheck Check(int move);
 
-    /// <summary>Plays a move that <see cref="Check"/> allowed.</summary>
-    void Play(int move, MatchSide side);
+    /// <summary>
+    /// Plays a move that <see cref="Check"/> allowed. True when the same side moves again (Dots and
+    /// Boxes after closing a box); the other games always pass the turn.
+    /// </summary>
+    bool Play(int move, MatchSide side);
 
     MatchSide? Winner();
 

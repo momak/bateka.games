@@ -7,7 +7,7 @@ namespace bateka.games.Presentation;
 public static class GameNames
 {
     public static readonly IReadOnlyList<GameKind> All =
-        [GameKind.Snake, GameKind.Memory, GameKind.TicTacToe, GameKind.ConnectFour, GameKind.Mastermind];
+        [GameKind.Snake, GameKind.Memory, GameKind.TicTacToe, GameKind.ConnectFour, GameKind.Mastermind, GameKind.DotsAndBoxes];
 
     public static string Of(GameKind game) => game switch
     {
@@ -15,6 +15,7 @@ public static class GameNames
         GameKind.Memory => "Memory Match",
         GameKind.TicTacToe => "Tic Tac Toe",
         GameKind.Mastermind => "Mastermind",
+        GameKind.DotsAndBoxes => "Dots and Boxes",
         _ => "Connect Four"
     };
 
@@ -27,5 +28,6 @@ public static class GameNames
             _ => Of(game)
         };
 
-    public static bool HasDifficulty(GameKind game) => game is GameKind.TicTacToe or GameKind.ConnectFour;
+    public static bool HasDifficulty(GameKind game) =>
+        game is GameKind.TicTacToe or GameKind.ConnectFour or GameKind.DotsAndBoxes;
 }

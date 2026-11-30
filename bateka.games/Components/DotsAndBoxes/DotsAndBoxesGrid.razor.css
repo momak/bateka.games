@@ -1,0 +1,94 @@
+/* As wide as it may be, but not taller than the screen leaves room for. */
+.dab-board {
+    display: block;
+    width: min(100%, 520px, calc(100vh - 260px));
+    min-width: 260px;
+    margin: 0 auto;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dab-dot {
+    fill: var(--mud-palette-text-primary);
+}
+
+.dab-line {
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+.dab-line--empty {
+    stroke: var(--mud-palette-lines-default);
+    stroke-width: 3;
+    stroke-dasharray: 2 10;
+}
+
+.dab-line--one {
+    stroke: #1e88e5;
+}
+
+.dab-line--two {
+    stroke: #e53935;
+}
+
+.dab-line--last {
+    animation: dab-last 1.2s ease-in-out infinite alternate;
+}
+
+/* the wide invisible strip you actually tap */
+.dab-hit {
+    stroke: transparent;
+    stroke-width: 40;
+    stroke-linecap: butt;
+    pointer-events: stroke;
+}
+
+.dab-board--enabled .dab-slot {
+    cursor: pointer;
+}
+
+    .dab-board--enabled .dab-slot:hover .dab-line--empty {
+        stroke: var(--mud-palette-primary);
+        stroke-width: 7;
+        stroke-dasharray: none;
+        opacity: 0.55;
+    }
+
+.dab-box {
+    opacity: 0.28;
+}
+
+.dab-box--one {
+    fill: #1e88e5;
+}
+
+.dab-box--two {
+    fill: #e53935;
+}
+
+.dab-box-label {
+    font-size: 42px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+.dab-box-label--one {
+    fill: #1e88e5;
+}
+
+.dab-box-label--two {
+    fill: #e53935;
+}
+
+@keyframes dab-last {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0.45;
+    }
+}

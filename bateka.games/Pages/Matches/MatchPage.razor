@@ -1,7 +1,9 @@
 @page "/game/match/{Id:guid}"
 @inherits BusyComponentBase
 @implements IAsyncDisposable
+@using bateka.games.Components.DotsAndBoxes
 @using bateka.games.Components.Matches
+@using bateka.games.Engine.DotsAndBoxes
 @using bateka.games.Shared.Contracts.Games
 @using bateka.games.Shared.Contracts.Matches
 
@@ -105,7 +107,7 @@
             <MudPaper Elevation="2" Class="pa-4 rounded-xl" Style="width:100%; max-width:400px;">
                 <MudStack Spacing="3" AlignItems="AlignItems.Center">
                     <MudText Typo="Typo.body1" Align="Align.Center">
-                        <b>@match.Creator</b> wants to play @GameNames.Of(match.Game) — @MatchFormat.MoveTime(match.MoveSeconds) per move.
+                        <b>@match.Creator</b> wants to play @MatchFormat.GameName(match) — @MatchFormat.MoveTime(match.MoveSeconds) per move.
                     </MudText>
                     <BusyButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
                                 StartIcon="@Icons.Material.Filled.PlayArrow"
@@ -128,6 +130,15 @@
             @if (match.Game == GameKind.TicTacToe)
             {
                 <TicTacToeGrid Cells="_position.Cells" WinningCells="_position.WinningCells" CanPlay="CanPlay" OnPlay="MoveAsync" />
+            }
+            else if (match.Game == GameKind.DotsAndBoxes && _dots is not null)
+            {
+                <MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="flex-wrap">
+                    <MudChip T="string" Color="Color.Info" Variant="Variant.Filled">@match.FirstPlayer @_dots.Score(DotsPlayer.One)</MudChip>
+                    <MudChip T="string" Color="Color.Error" Variant="Variant.Filled">@SecondPlayer @_dots.Score(DotsPlayer.Two)</MudChip>
+                </MudStack>
+                <DotsAndBoxesGrid Board="_dots" LastLine="LastMove" Enabled="CanPlay" OnLine="MoveAsync"
+                                  OneInitial="@Initial(match.FirstPlayer)" TwoInitial="@Initial(SecondPlayer)" />
             }
             else
             {

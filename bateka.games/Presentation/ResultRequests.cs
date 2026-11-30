@@ -1,5 +1,6 @@
 using bateka.games.Engine;
 using bateka.games.Engine.ConnectFour;
+using bateka.games.Engine.DotsAndBoxes;
 using bateka.games.Engine.Mastermind;
 using bateka.games.Engine.Memory;
 using bateka.games.Engine.Snake;
@@ -55,6 +56,21 @@ public static class ResultRequests
         Colours = game.Setup.Colours,
         AllowRepeats = game.Setup.AllowRepeats,
         GuessLimit = game.Setup.Guesses
+    };
+
+    /// <summary>A finished game against the computer: the board size and your boxes (the API checks the outcome fits).</summary>
+    public static RecordGameResultRequest ForDotsAndBoxes(DotsAndBoxesGame game) => new()
+    {
+        Game = GameKind.DotsAndBoxes,
+        Outcome = game.Result switch
+        {
+            DotsAndBoxesResult.OneWins => GameOutcome.Win,
+            DotsAndBoxesResult.TwoWins => GameOutcome.Loss,
+            _ => GameOutcome.Draw
+        },
+        Difficulty = game.Difficulty,
+        Columns = game.Board.Size,
+        Score = game.YourScore
     };
 
     /// <summary>Against the computer only; two-player games aren't sent.</summary>

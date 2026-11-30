@@ -16,8 +16,11 @@ internal sealed class ConnectFourMatchBoard : IMatchBoard
         return _board.CanDrop(move) ? MatchMoveCheck.Ok : MatchMoveCheck.Taken;
     }
 
-    public void Play(int move, MatchSide side) =>
+    public bool Play(int move, MatchSide side)
+    {
         _board.Drop(move, side == MatchSide.First ? Disc.Red : Disc.Yellow);
+        return false;
+    }
 
     public MatchSide? Winner() => ToSide(_board.Winner());
 

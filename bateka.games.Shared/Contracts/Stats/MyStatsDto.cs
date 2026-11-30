@@ -6,8 +6,10 @@ public sealed record MyStatsDto(
     MemoryStatsDto Memory,
     TicTacToeStatsDto TicTacToe,
     ConnectFourStatsDto ConnectFour,
-    MastermindStatsDto Mastermind)
+    MastermindStatsDto Mastermind,
+    DotsAndBoxesStatsDto DotsAndBoxes)
 {
     public static readonly MyStatsDto Empty =
-        new(SnakeStatsDto.Empty, MemoryStatsDto.Empty, TicTacToeStatsDto.Empty, ConnectFourStatsDto.Empty, MastermindStatsDto.Empty);
+        new(SnakeStatsDto.Empty, MemoryStatsDto.Empty, TicTacToeStatsDto.Empty, ConnectFourStatsDto.Empty,
+            MastermindStatsDto.Empty, DotsAndBoxesStatsDto.Empty);
 }

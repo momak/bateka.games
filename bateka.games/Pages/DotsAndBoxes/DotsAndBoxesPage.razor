@@ -1,0 +1,127 @@
+@page "/game/dotsandboxes"
+@inherits BusyComponentBase
+@using bateka.games.Components.DotsAndBoxes
+@using bateka.games.Engine
+@using bateka.games.Engine.DotsAndBoxes
+@using bateka.games.Shared.Contracts.Games
+
+<PageTitle>Dots and Boxes · Bateka games</PageTitle>
+
+<MudStack Spacing="4" AlignItems="AlignItems.Center">
+
+    <MudText Typo="Typo.h4" Align="Align.Center" Color="Color.Primary">
+        Dots and Boxes
+    </MudText>
+
+    @if (Stats is null)
+    {
+        <div class="games-stats-skeleton">
+            <CardSkeleton Count="4" Height="64px" MinWidth="72px" Label="Loading your stats" />
+        </div>
+    }
+    else
+    {
+        <MudPaper Elevation="2" Class="pa-4 rounded-xl" Style="width:100%; max-width:560px;">
+            <MudGrid Justify="Justify.Center" Spacing="2">
+                <MudItem xs="2">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6">@Stats.GamesPlayed</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Played</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="2">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Success">@Stats.Wins</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Wins</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="2">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Error">@Stats.Losses</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Losses</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="2">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Warning">@Stats.Draws</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Draws</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="2">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Info">@Stats.BoxesWon</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Boxes</MudText>
+                    </MudStack>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+
+    @if (!_playing)
+    {
+        <MudPaper Elevation="2" Class="pa-6 rounded-xl" Style="max-width:400px; width:100%;">
+            <MudStack Spacing="4" AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.h6">Board</MudText>
+                <MudChipSet T="int" @bind-SelectedValue="_size" SelectionMode="SelectionMode.SingleSelection" CheckMark="false">
+                    @foreach (var size in DotsAndBoxesRules.Sizes)
+                    {
+                        <MudChip T="int" Value="size" Color="Color.Primary" Variant="@ChipStyle.For(size == _size)">@size×@size</MudChip>
+                    }
+                </MudChipSet>
+
+                <MudText Typo="Typo.h6">Difficulty</MudText>
+                <MudChipSet T="Difficulty" @bind-SelectedValue="_difficulty" SelectionMode="SelectionMode.SingleSelection" CheckMark="false">
+                    @foreach (var difficulty in Difficulties)
+                    {
+                        <MudChip T="Difficulty" Value="difficulty" Color="@ChipStyle.ColorFor(difficulty)"
+                                 Variant="@ChipStyle.For(difficulty == _difficulty)">@difficulty</MudChip>
+                    }
+                </MudChipSet>
+
+                <MudText Typo="Typo.body2" Class="mud-text-secondary" Align="Align.Center">
+                    Close a box and you go again. You start.
+                </MudText>
+
+                <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                           Size="Size.Large" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.PlayArrow"
+                           OnClick="StartGame">
+                    Start Game
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+
+        @* online: the same board size, picked above *@
+        <OnlineMatchStarter Game="GameKind.DotsAndBoxes" BoardSize="_size" />
+    }
+    else
+    {
+        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Justify="Justify.Center" Wrap="Wrap.Wrap">
+            <MudChip T="string" Color="Color.Info" Variant="Variant.Filled">You @_game.YourScore</MudChip>
+            <MudChip T="string" Color="Color.Error" Variant="Variant.Filled">CPU @_game.ComputerScore</MudChip>
+            <MudChip T="string" Color="@ChipStyle.ColorFor(_game.Difficulty)" Variant="Variant.Outlined">
+                @_game.Board.Size×@_game.Board.Size · @_game.Difficulty
+            </MudChip>
+        </MudStack>
+
+        <MudText Typo="Typo.h6" Color="@StatusColor">@StatusMessage</MudText>
+
+        <DotsAndBoxesGrid Board="_game.Board" LastLine="_game.LastLine" Enabled="CanDraw" OnLine="OnLineAsync" />
+
+        <MudStack Row="true" Spacing="2">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Replay"
+                       Disabled="_computerPlaying"
+                       OnClick="StartGame">
+                New Game
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Default"
+                       StartIcon="@Icons.Material.Filled.ArrowBack"
+                       Disabled="_computerPlaying"
+                       OnClick="BackToSetup">
+                Change Board
+            </MudButton>
+        </MudStack>
+    }
+
+</MudStack>

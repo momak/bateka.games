@@ -1,3 +1,4 @@
+using bateka.games.Engine.DotsAndBoxes;
 using bateka.games.Interop;
 using bateka.games.Presentation;
 using bateka.games.Routing;
@@ -35,6 +36,9 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
 
     private MatchDto? _match;
     private MatchPosition? _position;
+
+    /// <summary>Dots and Boxes: the full board (lines and who drew them) — the position only has the boxes.</summary>
+    private DotsAndBoxesBoard? _dots;
     private string? _me;
     private bool _loading = true;
     private bool _canShare;
@@ -47,7 +51,16 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
     private PeriodicTimer? _clock;
     private CancellationTokenSource? _clockStop;
 
-    private string Title => _match is null ? "Online match" : $"{GameNames.Of(_match.Game)} online";
+    private string Title => _match is null ? "Online match" : $"{MatchFormat.GameName(_match)} online";
+
+    /// <summary>The second seat (red in Dots and Boxes); null before anyone joined.</summary>
+    private string? SecondPlayer => _match is { FirstPlayer: { } first } ? MatchFormat.OtherPlayer(_match, first) : null;
+
+    private int LastMove => _match is { Moves.Count: > 0 } ? _match.Moves[^1] : -1;
+
+    /// <summary>The letter in a player's boxes.</summary>
+    private static string Initial(string? player) =>
+        string.IsNullOrEmpty(player) ? "?" : char.ToUpperInvariant(player[0]).ToString();
 
     private bool IsCreator => _match?.Creator == _me;
 
@@ -140,8 +153,10 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
     private void Show(MatchDto? match)
     {
         _match = match;
-        _position = match is { Status: MatchStatus.Playing or MatchStatus.Finished }
-            ? MatchRules.Replay(match.Game, match.Moves)
+        var started = match is { Status: MatchStatus.Playing or MatchStatus.Finished };
+        _position = started ? MatchRules.Replay(match!.Game, match.Moves, match.BoardSize) : null;
+        _dots = started && match!.Game == GameKind.DotsAndBoxes && match.BoardSize is { } size
+            ? DotsAndBoxesBoard.Replay(size, match.Moves)?.Board
             : null;
 
         if (match?.Status != MatchStatus.Playing) _confirmResign = false;
@@ -188,7 +203,7 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
         if (_match is null) return;
 
         MatchDto? created = null;
-        var request = new CreateMatchRequest { Game = _match.Game, MoveSeconds = _match.MoveSeconds };
+        var request = new CreateMatchRequest { Game = _match.Game, BoardSize = _match.BoardSize, MoveSeconds = _match.MoveSeconds };
         await RunAsync(async () => created = await Matches.CreateAsync(request));
 
         if (created is not null) Navigation.NavigateTo(MatchPageRoutes.For(created.Id));
@@ -198,7 +213,7 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
     {
         if (_match is null) return;
 
-        var text = $"Play {GameNames.Of(_match.Game)} with me";
+        var text = $"Play {MatchFormat.GameName(_match)} with me";
         if (!await Share.ShareAsync(ShareTitle, text, InviteUrl))
         {
             await CopyAsync();

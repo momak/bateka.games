@@ -1,3 +1,4 @@
+using bateka.games.Engine.DotsAndBoxes;
 using bateka.games.Engine.Mastermind;
 using bateka.games.Engine.Memory;
 using bateka.games.Engine.Snake;
@@ -22,10 +23,14 @@ public sealed class RecordGameResultRequestValidator : AbstractValidator<RecordG
         RuleFor(x => x.Game).IsInEnum();
         RuleFor(x => x.Outcome).IsInEnum();
 
-        // Mastermind's board fields mean nothing to the other games
-        When(x => x.Game != GameKind.Mastermind, () =>
+        // Mastermind's board fields mean nothing to the other games (Dots and Boxes uses Columns for its size)
+        When(x => x.Game is not (GameKind.Mastermind or GameKind.DotsAndBoxes), () =>
         {
             RuleFor(x => x.Columns).Null().WithMessage(NotForThisGame);
+        });
+
+        When(x => x.Game != GameKind.Mastermind, () =>
+        {
             RuleFor(x => x.Colours).Null().WithMessage(NotForThisGame);
             RuleFor(x => x.AllowRepeats).Null().WithMessage(NotForThisGame);
             RuleFor(x => x.GuessLimit).Null().WithMessage(NotForThisGame);
@@ -103,6 +108,25 @@ public sealed class RecordGameResultRequestValidator : AbstractValidator<RecordG
             RuleFor(x => x.Pairs).Null().WithMessage(NotForThisGame);
             RuleFor(x => x.Score).Null().WithMessage(NotForThisGame);
             RuleFor(x => x.Length).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.DurationMs).Null().WithMessage(NotForThisGame);
+        });
+
+        When(x => x.Game == GameKind.DotsAndBoxes, () =>
+        {
+            RuleFor(x => x.Outcome).NotEqual(GameOutcome.Finished);
+            RuleFor(x => x.Difficulty).NotNull().WithMessage(Required).IsInEnum();
+            RuleFor(x => x.Columns).NotNull().WithMessage(Required)
+                .InclusiveBetween(DotsAndBoxesRules.MinSize, DotsAndBoxesRules.MaxSize);
+            RuleFor(x => x.Score).NotNull().WithMessage(Required)
+                .Must((x, boxes) => x.Columns is not { } size || (boxes >= 0 && boxes <= DotsAndBoxesRules.BoxCount(size)))
+                .WithMessage("Between none and every box of the board.");
+            // more than half the boxes is a win, exactly half a draw
+            RuleFor(x => x.Outcome)
+                .Must((x, outcome) => ResultRequestBoards.DotsAndBoxesOutcome(x) is not { } byScore || byScore == outcome)
+                .WithMessage("The outcome doesn't match the boxes won.");
+            RuleFor(x => x.Pairs).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.Length).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.Moves).Null().WithMessage(NotForThisGame);
             RuleFor(x => x.DurationMs).Null().WithMessage(NotForThisGame);
         });
     }
