@@ -33,7 +33,10 @@ const offlineAssetsInclude = [
   /\.dat$/,
   /\.webmanifest$/,
 ];
-const offlineAssetsExclude = [/^service-worker\.js$/];
+// favicon.ico: Bateka.BFF answers /favicon.ico itself, for every app, with its own icon. A favicon.ico
+// in this app's wwwroot would be listed here with its hash, the BFF's icon fails that check, and the
+// whole install fails — no update and no "New version" banner, ever (Auth and BillTracker, Dec 2026).
+const offlineAssetsExclude = [/^service-worker\.js$/, /^favicon\.ico$/];
 
 // Replace with your base path if you are hosting on a subfolder. Ensure there is a trailing '/'.
 const base = "/";
