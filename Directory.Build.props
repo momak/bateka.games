@@ -11,4 +11,20 @@
 		<Version Condition="'$(BuildNumber)' != ''">$(VersionPrefix).$(BuildNumber)</Version>
 	</PropertyGroup>
 
+	<!-- Web clients (Blazor WebAssembly): publish also writes wwwroot/version.json,
+	     { "version": { "number": "1.0.142", "commit": "a1b2c3d" } } — the same shape as the APIs'
+	     /internal/stats, so Bateka.Healthchecks shows the client's build on its tile too (its StatsUrl).
+	     nginx serves it with no-cache. Not in the service worker's asset list, so never cached offline. -->
+	<Target Name="WriteBatekaVersionJson" AfterTargets="Publish"
+	        Condition="'$(UsingMicrosoftNETSdkBlazorWebAssembly)' == 'true'">
+		<PropertyGroup>
+			<_BatekaShortCommit>$(SourceRevisionId.PadRight(7).Substring(0, 7).Trim())</_BatekaShortCommit>
+			<_BatekaCommitJson>null</_BatekaCommitJson>
+			<_BatekaCommitJson Condition="'$(_BatekaShortCommit)' != ''">&quot;$(_BatekaShortCommit)&quot;</_BatekaCommitJson>
+		</PropertyGroup>
+		<WriteLinesToFile File="$(PublishDir)wwwroot/version.json"
+		                  Lines="{ &quot;version&quot;: { &quot;number&quot;: &quot;$(Version)&quot;, &quot;commit&quot;: $(_BatekaCommitJson) } }"
+		                  Overwrite="true" />
+	</Target>
+
 </Project>
