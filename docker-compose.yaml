@@ -31,9 +31,11 @@ services:
     environment:
       # Never the Development settings files on the NAS — everything comes from here.
       ASPNETCORE_ENVIRONMENT: Production
-      # postgres is the shared instance from the bateka-shared stack — start that first (if it's
-      # still starting, the API exits and restart: unless-stopped brings it back). The database
-      # batekaGames is created on first start by the startup migration.
+      # postgres is the shared server from C:\Repos\docker\postgres — start that first (if it's
+      # still starting, the API exits and restart: unless-stopped brings it back).
+      # POSTGRES_USER / POSTGRES_PASSWORD in .env are this app's OWN login, bateka_games, which owns only
+      # the database batekaGames (per-app logins since 2026-12, see C:\Repos\docker\postgres\admin).
+      # It can't create databases: on a fresh server the admin job creates the login + database first.
       # `:?` makes compose refuse to start with a clear message when a value is missing.
       # A password containing ; or = would break this connection string.
       # GSS Encryption Mode=Disable: no Kerberos on bateka-net — stops Npgsql looking for
