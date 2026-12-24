@@ -1,9 +1,10 @@
+using Bateka.Users.Identity;
+using Bateka.Users.Names;
 using bateka.games.Domain.Entities;
 using bateka.games.Engine.Mastermind;
 using bateka.games.Services.Abstractions;
 using bateka.games.Services.Boards;
 using bateka.games.Services.Stats;
-using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Results;
 using bateka.games.Shared.Contracts.Stats;
 using bateka.games.Shared.Validation;

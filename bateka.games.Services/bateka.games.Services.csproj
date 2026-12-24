@@ -13,4 +13,9 @@
     <ProjectReference Include="..\bateka.games.Shared\bateka.games.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The current user and the players' names; private package from GitHub Packages (nuget.config). -->
+    <PackageReference Include="Bateka.Users" Version="1.0.*" />
+  </ItemGroup>
+
 </Project>

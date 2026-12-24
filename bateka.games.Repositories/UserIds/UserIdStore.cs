@@ -1,11 +1,10 @@
+using Bateka.Users.Switch;
 using bateka.games.Data;
-using bateka.games.Services.Abstractions;
-using bateka.games.Services.UserIds;
 using Microsoft.EntityFrameworkCore;
 
 namespace bateka.games.Repositories.UserIds;
 
-/// <summary>Every column that holds a user: results, players, and the five of a match.</summary>
+/// <summary>Every column that holds a user: results, players, and the five of a match. For Bateka.Users' one-time switch.</summary>
 public sealed class UserIdStore(GamesDbContext db) : IUserIdStore
 {
     public async Task<IReadOnlyList<string>> GetUserIdsAsync(CancellationToken ct) =>

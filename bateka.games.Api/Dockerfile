@@ -1,5 +1,7 @@
+# syntax=docker/dockerfile:1
 # Build from the solution root:
-#   docker build -f bateka.games.Api/Dockerfile -t games-api .
+#   docker build -f bateka.games.Api/Dockerfile --secret id=github_token,env=GITHUB_TOKEN -t games-api .
+# GITHUB_TOKEN: a token that can read GitHub Packages (Bateka.Users). In Actions it's the built-in one.
 
 # Stage 1: base runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
@@ -10,7 +12,7 @@ USER $APP_UID
 # Stage 2: restore (separate layer = cached unless a .csproj changes)
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS restore
 WORKDIR /src
-COPY ["Directory.Build.props", "./"]
+COPY ["nuget.config", "Directory.Build.props", "./"]
 COPY ["bateka.games.Engine/bateka.games.Engine.csproj", "bateka.games.Engine/"]
 COPY ["bateka.games.Shared/bateka.games.Shared.csproj", "bateka.games.Shared/"]
 COPY ["bateka.games.Domain/bateka.games.Domain.csproj", "bateka.games.Domain/"]
@@ -18,7 +20,10 @@ COPY ["bateka.games.Data/bateka.games.Data.csproj", "bateka.games.Data/"]
 COPY ["bateka.games.Services/bateka.games.Services.csproj", "bateka.games.Services/"]
 COPY ["bateka.games.Repositories/bateka.games.Repositories.csproj", "bateka.games.Repositories/"]
 COPY ["bateka.games.Api/bateka.games.Api.csproj", "bateka.games.Api/"]
-RUN dotnet restore "./bateka.games.Api/bateka.games.Api.csproj"
+# The token is mounted for this one step only: it never ends up in a layer, the image or its history.
+RUN --mount=type=secret,id=github_token,required=true \
+    NuGetPackageSourceCredentials_github="Username=docker;Password=$(cat /run/secrets/github_token)" \
+    dotnet restore "./bateka.games.Api/bateka.games.Api.csproj"
 
 # Stage 3: build
 FROM restore AS build

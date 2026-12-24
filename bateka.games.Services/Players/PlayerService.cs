@@ -1,5 +1,6 @@
+using Bateka.Users.Identity;
+using Bateka.Users.Names;
 using bateka.games.Services.Abstractions;
-using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Players;
 
 namespace bateka.games.Services.Players;

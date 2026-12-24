@@ -1,5 +1,5 @@
+using Bateka.Users.Names;
 using bateka.games.Domain.Entities;
-using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Matches;
 
 namespace bateka.games.Services.Matches;
@@ -7,7 +7,7 @@ namespace bateka.games.Services.Matches;
 public static class MatchMapper
 {
     /// <summary>The match as sent to the players: names instead of user ids.</summary>
-    public static MatchDto ToDto(Match match, PlayerNames names) => new()
+    public static MatchDto ToDto(Match match, UserNames names) => new()
     {
         Id = match.Id,
         Game = match.Game,

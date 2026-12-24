@@ -1,4 +1,4 @@
-using bateka.games.Api.Identity;
+using Bateka.Users.Identity;
 using Microsoft.AspNetCore.SignalR;
 
 namespace bateka.games.Api.Hubs;

@@ -1,13 +1,12 @@
+using Bateka.Users.Extensions;
 using bateka.games.Api.Configuration;
-using bateka.games.Api.Identity;
 using bateka.games.Api.Middleware;
-using bateka.games.Services.Abstractions;
 
 namespace bateka.games.Api.Extensions;
 
 public static class SecurityExtensions
 {
-    /// <summary>API key (from Bateka.BFF), the forwarded user (ICurrentUser); refuses a key that's set but too short.</summary>
+    /// <summary>The API key from Bateka.BFF; refuses a key that's set but too short.</summary>
     public static IServiceCollection AddGamesSecurity(this IServiceCollection services)
     {
         services.AddOptions<ApiSecurityOptions>()
@@ -15,14 +14,6 @@ public static class SecurityExtensions
             .Validate(options => !options.IsEnabled || options.ApiKey!.Length >= ApiSecurityOptions.MinimumKeyLength,
                 $"{ApiSecurityOptions.SectionName}:{nameof(ApiSecurityOptions.ApiKey)} must be at least {ApiSecurityOptions.MinimumKeyLength} characters.")
             .ValidateOnStart();
-
-        services.AddOptions<ForwardedIdentityOptions>()
-            .BindConfiguration(ForwardedIdentityOptions.SectionName);
-
-        services.AddSingleton<ForwardedUserResolver>();
-
-        services.AddHttpContextAccessor();
-        services.AddScoped<ICurrentUser, HttpCurrentUser>();
 
         return services;
     }
@@ -33,5 +24,5 @@ public static class SecurityExtensions
     /// </summary>
     public static IApplicationBuilder UseGamesSecurity(this IApplicationBuilder app) =>
         app.UseMiddleware<ApiKeyMiddleware>()
-           .UseMiddleware<ForwardedUserMiddleware>();
+           .UseBatekaUser();
 }

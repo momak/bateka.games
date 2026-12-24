@@ -1,7 +1,9 @@
+using Bateka.Users.Extensions;
 using bateka.games.Api.Extensions;
 using bateka.games.Api.Versioning;
 using bateka.games.Data.Extensions;
 using bateka.games.Repositories.Extensions;
+using bateka.games.Repositories.UserIds;
 using bateka.games.Services.Extensions;
 using Npgsql;
 using Serilog;
@@ -27,10 +29,10 @@ try
         .AddGamesCors(builder.Configuration)
         .AddGamesPersistence(dataSettings.DatabaseConnection)   // bateka.games.Data
         .AddGamesRepositories()                                 // bateka.games.Repositories
-        .AddGamesUserListCache(dataSettings.RedisConnection)    // user names, a day in the shared Redis
         .AddGamesServices()                                     // bateka.games.Services
         .AddGamesSecurity()
-        .AddGamesUserIds()                                      // user names from Bateka.Auth
+        .AddBatekaUsers(dataSettings.RedisConnection)           // Bateka.Users: the current user, everybody's names
+        .AddBatekaUserIdSwitch<UserIdStore>()                   // one-time: usernames in the database become ids
         .AddGamesHealthChecks()
         .AddGamesInternalStats()
         .AddGamesRealtime();                                    // SignalR hub + match clock
@@ -39,7 +41,7 @@ try
 
     // Creates the database on first run and applies pending migrations, before taking requests.
     await app.Services.MigrateGamesDatabaseAsync();
-    await app.PrepareGamesUsersAsync();
+    await app.PrepareBatekaUsersAsync();
 
     // Name only — the connection string itself carries the password.
     Log.Information("Database : {Database}", new NpgsqlConnectionStringBuilder(dataSettings.DatabaseConnection).Database);
