@@ -1,5 +1,6 @@
 using bateka.games.Domain.Entities;
 using bateka.games.Services.Abstractions;
+using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Notes;
 
 namespace bateka.games.Services.Notes;
@@ -8,6 +9,7 @@ namespace bateka.games.Services.Notes;
 public sealed class NoteService(
     IGameResultRepository results,
     IPlayerRepository players,
+    UserDirectory directory,
     ICurrentUser currentUser,
     TimeProvider clock)
 {
@@ -23,7 +25,9 @@ public sealed class NoteService(
         var player = await players.GetAsync(me, ct);
         var since = player?.NotesSeenAt ?? clock.GetUtcNow().UtcDateTime.AddDays(-NoteRules.FirstVisitDays);
 
-        return NoteCalculator.For(me, everyone, since);
+        var notes = NoteCalculator.For(me, everyone, since);
+        var names = await directory.GetNamesAsync(notes.Select(note => note.Player), ct);
+        return notes.Select(note => note with { Player = names.Of(note.Player) }).ToList();
     }
 
     /// <summary>Everything up to now is read.</summary>

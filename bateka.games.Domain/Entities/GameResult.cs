@@ -13,7 +13,7 @@ public class GameResult
 {
     public Guid Id { get; set; }
 
-    /// <summary>Username from Bateka.BFF (X-Bateka-User).</summary>
+    /// <summary>User id from Bateka.BFF (X-Bateka-User-Id).</summary>
     public string UserId { get; set; } = string.Empty;
 
     public GameKind Game { get; set; }

@@ -8,6 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The user names are cached in the shared Redis (Users/RedisUserListCache). -->
+    <PackageReference Include="StackExchange.Redis" Version="3.6.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\bateka.games.Data\bateka.games.Data.csproj" />
     <ProjectReference Include="..\bateka.games.Services\bateka.games.Services.csproj" />
   </ItemGroup>

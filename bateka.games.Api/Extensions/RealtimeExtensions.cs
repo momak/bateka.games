@@ -18,7 +18,7 @@ public static class RealtimeExtensions
         services.AddSignalR()
             .AddJsonProtocol(options => GamesJson.Configure(options.PayloadSerializerOptions));
 
-        // Clients.User(name) = every connection of that Bateka user (their phone and their PC)
+        // Clients.User(id) = every connection of that Bateka user (their phone and their PC)
         services.AddSingleton<IUserIdProvider, ForwardedUserIdProvider>();
         services.AddSingleton<IMatchNotifier, MatchHubNotifier>();
         services.AddHostedService<MatchClock>();

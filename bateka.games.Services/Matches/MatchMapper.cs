@@ -1,25 +1,27 @@
 using bateka.games.Domain.Entities;
+using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Matches;
 
 namespace bateka.games.Services.Matches;
 
 public static class MatchMapper
 {
-    public static MatchDto ToDto(Match match) => new()
+    /// <summary>The match as sent to the players: names instead of user ids.</summary>
+    public static MatchDto ToDto(Match match, PlayerNames names) => new()
     {
         Id = match.Id,
         Game = match.Game,
         BoardSize = match.BoardSize,
         Status = match.Status,
-        Creator = match.CreatorId,
-        Opponent = match.OpponentId,
-        Invited = match.InvitedId,
-        FirstPlayer = match.FirstPlayerId,
-        PlayerToMove = MatchPlayers.ToMove(match),
+        Creator = names.Of(match.CreatorId),
+        Opponent = names.OfOrNull(match.OpponentId),
+        Invited = names.OfOrNull(match.InvitedId),
+        FirstPlayer = names.OfOrNull(match.FirstPlayerId),
+        PlayerToMove = names.OfOrNull(MatchPlayers.ToMove(match)),
         Moves = [.. match.Moves],
         MoveSeconds = match.MoveSeconds,
         MoveDeadline = match.MoveDeadline,
-        Winner = match.WinnerId,
+        Winner = names.OfOrNull(match.WinnerId),
         EndReason = match.EndReason,
         RematchId = match.RematchId,
         CreatedAt = match.CreatedAt,

@@ -12,15 +12,14 @@ namespace bateka.games.Api.Hubs;
 /// </summary>
 public sealed class MatchHubNotifier(IHubContext<MatchHub> hub, ILogger<MatchHubNotifier> logger) : IMatchNotifier
 {
-    public async Task MatchChangedAsync(MatchDto match, CancellationToken ct)
+    public async Task MatchChangedAsync(MatchDto match, IReadOnlyCollection<string> userIds, CancellationToken ct)
     {
         try
         {
             await hub.Clients.Group(MatchGroups.For(match.Id)).SendAsync(MatchHubContract.MatchUpdated, match, ct);
 
-            string?[] people = [match.Creator, match.Opponent, match.Invited];
-            var users = people.OfType<string>().Distinct().ToList();
-            await hub.Clients.Users(users).SendAsync(MatchHubContract.MyMatchChanged, match, ct);
+            // a connection's user is the id (ForwardedUserIdProvider)
+            await hub.Clients.Users(userIds.ToList()).SendAsync(MatchHubContract.MyMatchChanged, match, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

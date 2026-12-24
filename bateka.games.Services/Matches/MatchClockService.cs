@@ -1,4 +1,5 @@
 using bateka.games.Services.Abstractions;
+using bateka.games.Services.Users;
 using bateka.games.Shared.Matches;
 
 namespace bateka.games.Services.Matches;
@@ -8,7 +9,11 @@ namespace bateka.games.Services.Matches;
 /// player sees "you won on time" without anyone reloading. Each match is read and saved on its own,
 /// so one conflict (a player moving in the same instant) doesn't hold up the others.
 /// </summary>
-public sealed class MatchClockService(IMatchRepository matches, IMatchNotifier notifier, TimeProvider clock)
+public sealed class MatchClockService(
+    IMatchRepository matches,
+    IMatchNotifier notifier,
+    UserDirectory directory,
+    TimeProvider clock)
 {
     /// <summary>How many matches this tick ended.</summary>
     public async Task<int> TickAsync(CancellationToken ct)
@@ -27,7 +32,9 @@ public sealed class MatchClockService(IMatchRepository matches, IMatchNotifier n
             // conflict: the other side saved first — the next tick sees their version
             if (!await matches.TrySaveChangesAsync(ct)) continue;
 
-            await notifier.MatchChangedAsync(MatchMapper.ToDto(match), ct);
+            var people = MatchPlayers.UserIds(match);
+            var names = await directory.GetNamesAsync(people, ct);
+            await notifier.MatchChangedAsync(MatchMapper.ToDto(match, names), people, ct);
             ended++;
         }
 

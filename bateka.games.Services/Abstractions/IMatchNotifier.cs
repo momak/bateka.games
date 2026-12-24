@@ -8,5 +8,6 @@ namespace bateka.games.Services.Abstractions;
 /// </summary>
 public interface IMatchNotifier
 {
-    Task MatchChangedAsync(MatchDto match, CancellationToken ct);
+    /// <param name="userIds">Everyone in the match (the invited player too), by user id — the dto only has names.</param>
+    Task MatchChangedAsync(MatchDto match, IReadOnlyCollection<string> userIds, CancellationToken ct);
 }

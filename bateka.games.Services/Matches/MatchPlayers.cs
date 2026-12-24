@@ -7,6 +7,13 @@ namespace bateka.games.Services.Matches;
 /// <summary>Who sits where in a match: the seats, the turn, the other player.</summary>
 public static class MatchPlayers
 {
+    /// <summary>Everyone it concerns: both players and, for a direct invite, the invited one.</summary>
+    public static IReadOnlyCollection<string> UserIds(Match match)
+    {
+        string?[] people = [match.CreatorId, match.OpponentId, match.InvitedId];
+        return people.OfType<string>().Distinct().ToList();
+    }
+
     public static bool IsPlayer(Match match, string userId) =>
         match.CreatorId == userId || match.OpponentId == userId;
 

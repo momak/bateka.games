@@ -3,6 +3,7 @@ using bateka.games.Engine.Mastermind;
 using bateka.games.Services.Abstractions;
 using bateka.games.Services.Boards;
 using bateka.games.Services.Stats;
+using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Results;
 using bateka.games.Shared.Contracts.Stats;
 using bateka.games.Shared.Validation;
@@ -14,7 +15,11 @@ namespace bateka.games.Services.GameResults;
 /// The current user's finished games: records one (already validated by the Api's filter) and
 /// answers with whether it's a personal best, who it put you ahead of, and the updated stats.
 /// </summary>
-public sealed class GameResultService(IGameResultRepository results, ICurrentUser currentUser, TimeProvider clock)
+public sealed class GameResultService(
+    IGameResultRepository results,
+    UserDirectory directory,
+    ICurrentUser currentUser,
+    TimeProvider clock)
 {
     public async Task<RecordGameResultResponse> RecordAsync(RecordGameResultRequest request, CancellationToken ct)
     {
@@ -47,10 +52,13 @@ public sealed class GameResultService(IGameResultRepository results, ICurrentUse
         results.Add(result);
         await results.SaveChangesAsync(ct);
 
+        var passed = PassCalculator.Passed(boardBefore, result);
+        var names = await directory.GetNamesAsync(passed, ct);
+
         return new RecordGameResultResponse(
             PersonalBestRule.IsPersonalBest(result, before),
             GameStatsCalculator.For([.. history, result]),
-            PassCalculator.Passed(boardBefore, result));
+            passed.Select(names.Of).ToList());
     }
 
     /// <summary>Snake sends its score; a Mastermind solve's points are worked out here from its board and guesses.</summary>

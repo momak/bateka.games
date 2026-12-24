@@ -1,3 +1,4 @@
+using bateka.games.Repositories.UserIds;
 using bateka.games.Services.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,6 +13,7 @@ public static class RepositoryExtensions
         services.AddScoped<IGamesStatsRepository, GamesStatsRepository>();
         services.AddScoped<IPlayerRepository, PlayerRepository>();
         services.AddScoped<IMatchRepository, MatchRepository>();
+        services.AddScoped<IUserIdStore, UserIdStore>();
         return services;
     }
 }

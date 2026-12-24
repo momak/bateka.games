@@ -1,6 +1,7 @@
 using bateka.games.Domain.Entities;
 using bateka.games.Services.Abstractions;
 using bateka.games.Services.Results;
+using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Games;
 using bateka.games.Shared.Contracts.Matches;
 using bateka.games.Shared.Matches;
@@ -17,6 +18,7 @@ public sealed class MatchService(
     IMatchRepository matches,
     IPlayerRepository players,
     IMatchNotifier notifier,
+    UserDirectory directory,
     ICurrentUser currentUser,
     TimeProvider clock)
 {
@@ -24,10 +26,15 @@ public sealed class MatchService(
     public async Task<ServiceResult<MatchDto>> CreateAsync(CreateMatchRequest request, CancellationToken ct)
     {
         var me = currentUser.UserId;
-        var invited = request.Opponent?.Trim();
+        string? invited = null;
 
-        if (invited is not null)
+        if (request.Opponent is { } opponent)
         {
+            // the player picks a name; from here on it's the id
+            var names = await directory.GetNamesAsync([me], ct);
+            invited = names.IdOf(opponent.Trim());
+
+            if (invited is null) return ServiceError.Invalid(MatchMessages.UnknownPlayer);
             if (invited == me) return ServiceError.Invalid(MatchMessages.InviteYourself);
             if (!(await players.ListKnownAsync(ct)).Contains(invited)) return ServiceError.Invalid(MatchMessages.UnknownPlayer);
         }
@@ -77,7 +84,7 @@ public sealed class MatchService(
         var match = await LoadAsync(id, ct);
         if (match is null || !MatchPlayers.CanSee(match, currentUser.UserId)) return ServiceError.NotFound(MatchMessages.NotFound);
 
-        return MatchMapper.ToDto(match);
+        return await ToDtoAsync(match, ct);
     }
 
     public async Task<IReadOnlyList<MatchDto>> ListMineAsync(CancellationToken ct)
@@ -96,7 +103,8 @@ public sealed class MatchService(
             }
         }
 
-        return mine.Select(MatchMapper.ToDto).ToList();
+        var names = await directory.GetNamesAsync(mine.SelectMany(MatchPlayers.UserIds), ct);
+        return mine.Select(match => MatchMapper.ToDto(match, names)).ToList();
     }
 
     /// <summary>Takes the second seat; who moves first is decided now, at random.</summary>
@@ -211,10 +219,13 @@ public sealed class MatchService(
     /// <summary>Pushes the saved match to its watchers and returns what was pushed.</summary>
     private async Task<MatchDto> NotifyAsync(Match match, CancellationToken ct)
     {
-        var dto = MatchMapper.ToDto(match);
-        await notifier.MatchChangedAsync(dto, ct);
+        var dto = await ToDtoAsync(match, ct);
+        await notifier.MatchChangedAsync(dto, MatchPlayers.UserIds(match), ct);
         return dto;
     }
+
+    private async Task<MatchDto> ToDtoAsync(Match match, CancellationToken ct) =>
+        MatchMapper.ToDto(match, await directory.GetNamesAsync(MatchPlayers.UserIds(match), ct));
 
     /// <summary>The match with the clock applied (and saved, if that ended it).</summary>
     private async Task<Match?> LoadAsync(Guid id, CancellationToken ct)

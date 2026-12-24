@@ -24,7 +24,7 @@ public sealed class ForwardedUserMiddleware
 
         if (resolver.UsesDevelopmentUser)
             logger.LogWarning("Requests without {Header} run as the development user ({Section}:{Key}). Never set this behind Bateka.BFF.",
-                ForwardedIdentityOptions.UserHeader, ForwardedIdentityOptions.SectionName, nameof(ForwardedIdentityOptions.DevelopmentUser));
+                ForwardedIdentityOptions.UserIdHeader, ForwardedIdentityOptions.SectionName, nameof(ForwardedIdentityOptions.DevelopmentUserId));
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -33,8 +33,8 @@ public sealed class ForwardedUserMiddleware
 
         if (userId is null)
         {
-            _logger.LogWarning("Rejected {Method} {Path}: {Header} missing.",
-                context.Request.Method, context.Request.Path, ForwardedIdentityOptions.UserHeader);
+            _logger.LogWarning("Rejected {Method} {Path}: {Header} missing or not an id.",
+                context.Request.Method, context.Request.Path, ForwardedIdentityOptions.UserIdHeader);
 
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             await context.Response.WriteAsync(NoUser);

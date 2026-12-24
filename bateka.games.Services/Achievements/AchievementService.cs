@@ -1,10 +1,11 @@
 using bateka.games.Services.Abstractions;
+using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Achievements;
 
 namespace bateka.games.Services.Achievements;
 
 /// <summary>Every achievement: when the current user unlocked it, and who else has it.</summary>
-public sealed class AchievementService(IGameResultRepository results, ICurrentUser currentUser)
+public sealed class AchievementService(IGameResultRepository results, UserDirectory directory, ICurrentUser currentUser)
 {
     public async Task<IReadOnlyList<AchievementDto>> GetAsync(CancellationToken ct)
     {
@@ -15,6 +16,7 @@ public sealed class AchievementService(IGameResultRepository results, ICurrentUs
             .GroupBy(r => r.UserId)
             .ToDictionary(g => g.Key, g => AchievementTimeline.UnlockTimes(g, AchievementCatalog.All));
 
+        var names = await directory.GetNamesAsync(unlocksByPlayer.Keys, ct);
         var mine = unlocksByPlayer.GetValueOrDefault(me) ?? new Dictionary<string, DateTime>();
 
         return AchievementCatalog.All
@@ -23,7 +25,7 @@ public sealed class AchievementService(IGameResultRepository results, ICurrentUs
                 mine.TryGetValue(a.Key, out var at) ? at : null,
                 unlocksByPlayer
                     .Where(p => p.Key != me && p.Value.ContainsKey(a.Key))
-                    .Select(p => new AchievementHolderDto(p.Key, p.Value[a.Key]))
+                    .Select(p => new AchievementHolderDto(names.Of(p.Key), p.Value[a.Key]))
                     .OrderBy(h => h.UnlockedAt)
                     .ToList()))
             .ToList();

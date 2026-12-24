@@ -19,7 +19,6 @@ public sealed class PlayerRepository(GamesDbContext db) : IPlayerRepository
 
         // one SQL UNION — duplicates go away in the database
         return await fromResults.Union(fromPlayers).Union(creators).Union(opponents)
-            .OrderBy(x => x)
             .ToListAsync(ct);
     }
 

@@ -30,6 +30,7 @@ public sealed class TicTacToeGameTests
         game.PlayerMove(6);
 
         Assert.Equal(TicTacToeResult.PlayerWin, game.Result);
+        Assert.NotNull(game.WinningLine);
         Assert.Equal([0, 3, 6], game.WinningLine);
         Assert.Equal(3, game.PlayerMoves);
         Assert.False(game.PlayerMove(8));

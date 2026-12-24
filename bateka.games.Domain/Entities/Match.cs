@@ -20,7 +20,7 @@ public class Match
 
     public MatchStatus Status { get; set; }
 
-    /// <summary>Username from Bateka.BFF (X-Bateka-User) of whoever created the invite.</summary>
+    /// <summary>User id from Bateka.BFF (X-Bateka-User-Id) of whoever created the invite.</summary>
     public string CreatorId { get; set; } = string.Empty;
 
     /// <summary>Who joined; null while waiting.</summary>

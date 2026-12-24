@@ -1,6 +1,6 @@
 # Bateka games on the NAS — runs the images GitHub Actions builds (.github/workflows/build.yml).
 # No source code on the NAS: push to main → new :latest on ghcr.io → Watchtower
-# (C:\Repos\docker\watchtower) pulls it within ~5 minutes and recreates the labelled containers.
+# (C:\Repos\bateka.docker\watchtower) pulls it within ~5 minutes and recreates the labelled containers.
 #
 # On the NAS: folder docker/bateka-games with this file + the .env, project "bateka-games" in the
 # Ugreen Docker app. Container names games-api / games-client — Bateka.BFF addresses them by name.
@@ -31,19 +31,28 @@ services:
     environment:
       # Never the Development settings files on the NAS — everything comes from here.
       ASPNETCORE_ENVIRONMENT: Production
-      # postgres is the shared server from C:\Repos\docker\postgres — start that first (if it's
+      # postgres is the shared server from C:\Repos\bateka.docker\postgres — start that first (if it's
       # still starting, the API exits and restart: unless-stopped brings it back).
       # POSTGRES_USER / POSTGRES_PASSWORD in .env are this app's OWN login, bateka_games, which owns only
-      # the database batekaGames (per-app logins since 2026-12, see C:\Repos\docker\postgres\admin).
+      # the database batekaGames (per-app logins since 2026-12, see C:\Repos\bateka.docker\postgres\admin).
       # It can't create databases: on a fresh server the admin job creates the login + database first.
       # `:?` makes compose refuse to start with a clear message when a value is missing.
       # A password containing ; or = would break this connection string.
       # GSS Encryption Mode=Disable: no Kerberos on bateka-net — stops Npgsql looking for
       # libgssapi_krb5.so.2 (not in the aspnet image). Same as fit and Bateka.AI.
       ConnectionStrings__DatabaseConnection: "Host=postgres;Database=batekaGames;Username=${POSTGRES_USER:?set POSTGRES_USER in .env};Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env};GSS Encryption Mode=Disable"
+      # The shared redis on bateka-net, for the user names; REDIS_PASSWORD is the same value as in the redis
+      # stack's .env. Same as fit. Redis down = the last names seen.
+      ConnectionStrings__RedisConnection: "redis:6379,password=${REDIS_PASSWORD:?set REDIS_PASSWORD in .env (same as the redis stack)},abortConnect=False,connectTimeout=3000"
       # Same value as GAMES_API_KEY in Bateka.BFF's .env (16+ characters). It's what makes the
-      # X-Bateka-User header trustworthy — without it anything on bateka-net could pose as any user.
+      # X-Bateka-User-Id header trustworthy — without it anything on bateka-net could pose as any user.
       ApiSecurity__ApiKey: "${GAMES_API_KEY:?set GAMES_API_KEY in .env (16+ chars, same value as Bateka.BFF)}"
+      # Bateka.Auth's list of users: the names on boards and in matches (everything is stored by user id).
+      # INTERNAL_AUTH_KEY is the same value as INTERNAL_AUTH_KEY_GAMES in Bateka.Auth's .env. Read once
+      # a day and kept in Redis. Only the first start of this version needs Auth: it replaces the usernames
+      # older versions stored, and refuses to start until that worked.
+      AuthUsers__BaseUrl: "http://bateka-auth-api:8080/"
+      AuthUsers__Key: "${INTERNAL_AUTH_KEY:?set INTERNAL_AUTH_KEY in .env (same as INTERNAL_AUTH_KEY_GAMES in Bateka.Auth)}"
     networks:
       - bateka-net
 

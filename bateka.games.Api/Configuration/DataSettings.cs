@@ -13,4 +13,7 @@ public sealed class DataSettings
     /// <summary>Npgsql connection string for this app's own database (batekaGames) on the shared Postgres.</summary>
     [Required]
     public string DatabaseConnection { get; set; } = string.Empty;
+
+    /// <summary>The shared Redis (StackExchange.Redis format), for the user names. Empty = kept in memory (a local run).</summary>
+    public string? RedisConnection { get; set; }
 }

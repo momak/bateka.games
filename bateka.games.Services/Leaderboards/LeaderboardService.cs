@@ -3,13 +3,14 @@ using bateka.games.Engine.Memory;
 using bateka.games.Services.Abstractions;
 using bateka.games.Services.Boards;
 using bateka.games.Services.Results;
+using bateka.games.Services.Users;
 using bateka.games.Shared.Contracts.Games;
 using bateka.games.Shared.Contracts.Leaderboards;
 
 namespace bateka.games.Services.Leaderboards;
 
 /// <summary>One game's all-time board, with the current user's row marked.</summary>
-public sealed class LeaderboardService(IGameResultRepository results, ICurrentUser currentUser)
+public sealed class LeaderboardService(IGameResultRepository results, UserDirectory directory, ICurrentUser currentUser)
 {
     private const string NeedsPairs = "Memory boards are per size: add pairs (3–8).";
     private const string NeedsDifficulty = "This board is per difficulty: add difficulty (easy, medium or hard).";
@@ -20,7 +21,11 @@ public sealed class LeaderboardService(IGameResultRepository results, ICurrentUs
         if (BoardFor(game, difficulty, pairs) is not { } board) return ErrorFor(game);
 
         var onBoard = await results.ListForBoardAsync(board, ct);
-        return LeaderboardCalculator.For(board, onBoard, currentUser.UserId);
+        var standings = LeaderboardCalculator.For(board, onBoard, currentUser.UserId);
+
+        // worked out by user id, shown by name
+        var names = await directory.GetNamesAsync(standings.Rows.Select(row => row.Player), ct);
+        return standings with { Rows = standings.Rows.Select(row => row with { Player = names.Of(row.Player) }).ToList() };
     }
 
     /// <summary>The board those parameters name, or null when they don't fit the game.</summary>

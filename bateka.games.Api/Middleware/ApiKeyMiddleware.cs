@@ -5,7 +5,7 @@ namespace bateka.games.Api.Middleware;
 
 /// <summary>
 /// Checks the API key header Bateka.BFF adds on requests it proxies here. Without it, anything on
-/// bateka-net could call the API directly — and pretend to be any user via X-Bateka-User.
+/// bateka-net could call the API directly — and pretend to be any user via X-Bateka-User-Id.
 /// </summary>
 public sealed class ApiKeyMiddleware
 {

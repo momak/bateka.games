@@ -27,8 +27,10 @@ try
         .AddGamesCors(builder.Configuration)
         .AddGamesPersistence(dataSettings.DatabaseConnection)   // bateka.games.Data
         .AddGamesRepositories()                                 // bateka.games.Repositories
+        .AddGamesUserListCache(dataSettings.RedisConnection)    // user names, a day in the shared Redis
         .AddGamesServices()                                     // bateka.games.Services
         .AddGamesSecurity()
+        .AddGamesUserIds()                                      // user names from Bateka.Auth
         .AddGamesHealthChecks()
         .AddGamesInternalStats()
         .AddGamesRealtime();                                    // SignalR hub + match clock
@@ -37,6 +39,7 @@ try
 
     // Creates the database on first run and applies pending migrations, before taking requests.
     await app.Services.MigrateGamesDatabaseAsync();
+    await app.PrepareGamesUsersAsync();
 
     // Name only — the connection string itself carries the password.
     Log.Information("Database : {Database}", new NpgsqlConnectionStringBuilder(dataSettings.DatabaseConnection).Database);
