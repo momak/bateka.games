@@ -3,7 +3,6 @@ using bateka.games.Api.Extensions;
 using bateka.games.Api.Versioning;
 using bateka.games.Data.Extensions;
 using bateka.games.Repositories.Extensions;
-using bateka.games.Repositories.UserIds;
 using bateka.games.Services.Extensions;
 using Npgsql;
 using Serilog;
@@ -32,7 +31,6 @@ try
         .AddGamesServices()                                     // bateka.games.Services
         .AddGamesSecurity()
         .AddBatekaUsers(dataSettings.RedisConnection)           // Bateka.Users: the current user, everybody's names
-        .AddBatekaUserIdSwitch<UserIdStore>()                   // one-time: usernames in the database become ids
         .AddGamesHealthChecks()
         .AddGamesInternalStats()
         .AddGamesRealtime();                                    // SignalR hub + match clock

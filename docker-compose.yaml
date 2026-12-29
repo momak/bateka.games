@@ -49,8 +49,7 @@ services:
       ApiSecurity__ApiKey: "${GAMES_API_KEY:?set GAMES_API_KEY in .env (16+ chars, same value as Bateka.BFF)}"
       # Bateka.Auth's list of users: the names on boards and in matches (everything is stored by user id).
       # INTERNAL_AUTH_KEY is the same value as INTERNAL_AUTH_KEY_GAMES in Bateka.Auth's .env. Read once
-      # a day and kept in Redis. Only the first start of this version needs Auth: it replaces the usernames
-      # older versions stored, and refuses to start until that worked.
+      # a day and kept in Redis.
       AuthUsers__BaseUrl: "http://bateka-auth-api:8080/"
       AuthUsers__Key: "${INTERNAL_AUTH_KEY:?set INTERNAL_AUTH_KEY in .env (same as INTERNAL_AUTH_KEY_GAMES in Bateka.Auth)}"
     networks:
