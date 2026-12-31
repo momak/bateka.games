@@ -42,6 +42,10 @@ public static class Players
         return New(player, GameKind.DotsAndBoxes, outcome, minute, r => { r.Score = boxes; r.Columns = size; r.Difficulty = difficulty; });
     }
 
+    /// <summary>A Battleship game against the computer; <paramref name="shots"/> are yours.</summary>
+    public static GameResult Battleship(string player, GameOutcome outcome, int shots, int minute, Difficulty difficulty = Difficulty.Hard) =>
+        New(player, GameKind.Battleship, outcome, minute, r => { r.Moves = shots; r.Difficulty = difficulty; });
+
     private static GameResult New(string player, GameKind game, GameOutcome outcome, int minute, Action<GameResult> fill)
     {
         var result = new GameResult { Id = Guid.NewGuid(), UserId = player, Game = game, Outcome = outcome, PlayedAt = At(minute) };

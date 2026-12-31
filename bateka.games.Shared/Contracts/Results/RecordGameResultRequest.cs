@@ -10,13 +10,14 @@ namespace bateka.games.Shared.Contracts.Results;
 /// the computer only): Difficulty, Moves. Mastermind: Columns, Colours, AllowRepeats, GuessLimit,
 /// Moves (guesses used), DurationMs — its points are worked out by the API, never sent.
 /// Dots and Boxes (against the computer only): Difficulty, Columns (boxes per side), Score (your boxes).
+/// Battleship (against the computer only): Difficulty, Moves (your shots).
 /// </summary>
 public sealed class RecordGameResultRequest
 {
     public GameKind Game { get; init; }
     public GameOutcome Outcome { get; init; }
 
-    /// <summary>Tic Tac Toe, Connect Four and Dots and Boxes.</summary>
+    /// <summary>Tic Tac Toe, Connect Four, Dots and Boxes and Battleship.</summary>
     public Difficulty? Difficulty { get; init; }
 
     /// <summary>Memory: the board size.</summary>
@@ -30,7 +31,7 @@ public sealed class RecordGameResultRequest
 
     /// <summary>
     /// Memory: pairs turned over. Tic Tac Toe: moves by both sides. Connect Four: your own discs.
-    /// Mastermind: guesses used.
+    /// Mastermind: guesses used. Battleship: shots you fired.
     /// </summary>
     public int? Moves { get; init; }
 

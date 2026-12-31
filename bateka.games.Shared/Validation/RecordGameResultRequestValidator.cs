@@ -129,5 +129,22 @@ public sealed class RecordGameResultRequestValidator : AbstractValidator<RecordG
             RuleFor(x => x.Moves).Null().WithMessage(NotForThisGame);
             RuleFor(x => x.DurationMs).Null().WithMessage(NotForThisGame);
         });
+
+        When(x => x.Game == GameKind.Battleship, () =>
+        {
+            RuleFor(x => x.Outcome).Must(o => o is GameOutcome.Win or GameOutcome.Loss).WithMessage("Won or lost: there are no draws.");
+            RuleFor(x => x.Difficulty).NotNull().WithMessage(Required).IsInEnum();
+            RuleFor(x => x.Moves).NotNull().WithMessage(Required);
+            RuleFor(x => x.Moves)
+                .InclusiveBetween(ResultLimits.MinBattleshipWinShots, ResultLimits.MaxBattleshipWinShots)
+                .When(x => x.Outcome == GameOutcome.Win);
+            RuleFor(x => x.Moves)
+                .InclusiveBetween(ResultLimits.MinBattleshipLossShots, ResultLimits.MaxBattleshipLossShots)
+                .When(x => x.Outcome == GameOutcome.Loss);
+            RuleFor(x => x.Pairs).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.Score).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.Length).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.DurationMs).Null().WithMessage(NotForThisGame);
+        });
     }
 }

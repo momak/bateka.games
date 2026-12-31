@@ -25,6 +25,7 @@ public static class AchievementCatalog
     private const int MastermindColumns = 5;
     private const int MastermindColours = 8;
     private const int ChainMasterSize = 5;
+    private const int SharpshooterShots = 45;
 
     public static readonly IReadOnlyList<AchievementDefinition> All =
     [
@@ -88,6 +89,14 @@ public static class AchievementCatalog
                                     && r.Difficulty == Difficulty.Hard && r.Columns >= ChainMasterSize)),
         new("dab.clean-sweep", "🧹", "Clean Sweep", "Win every box of a Dots and Boxes game.",
             c => c.Results.Any(r => r.Game == GameKind.DotsAndBoxes && r.Columns is { } size && r.Score == size * size)),
+
+        // Battleship
+        new("bs.first-win", "⚓", "Anchors Aweigh", "Win your first Battleship game.",
+            c => c.Stats.Battleship.Wins >= 1),
+        new("bs.sharpshooter", "🎯", "Sharpshooter", $"Sink the whole fleet in {SharpshooterShots} shots or fewer.",
+            c => c.Stats.Battleship.BestShots <= SharpshooterShots),
+        new("bs.admiral", "🎖️", "Admiral", "Beat the computer at Battleship on Hard.",
+            c => c.Results.Any(r => r.Game == GameKind.Battleship && r.Outcome == GameOutcome.Win && r.Difficulty == Difficulty.Hard)),
 
         // Every game
         new("all.gamer", "🎮", "Gamer", "Play all four games at least once.",

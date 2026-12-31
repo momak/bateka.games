@@ -1,3 +1,4 @@
+using bateka.games.Engine.Battleship;
 using bateka.games.Engine.ConnectFour;
 using bateka.games.Engine.Snake;
 using bateka.games.Engine.TicTacToe;
@@ -23,6 +24,17 @@ public static class ResultLimits
     /// <summary>Your own discs: the computer can win after three of yours; at most half the board.</summary>
     public const int MinConnectFourMoves = ConnectFourBoard.InARow - 1;
     public const int MaxConnectFourMoves = (ConnectFourBoard.Rows * ConnectFourBoard.Columns + 1) / 2;
+
+    /// <summary>Winning means hitting every ship cell; you never need more shots than the sea has cells.</summary>
+    public const int MinBattleshipWinShots = BattleshipRules.FleetCells;
+    public const int MaxBattleshipWinShots = BattleshipRules.CellCount;
+
+    /// <summary>
+    /// You shoot first, so even the quickest loss has one shot of yours (a miss). At most, every cell
+    /// but the last one of a ship.
+    /// </summary>
+    public const int MinBattleshipLossShots = 1;
+    public const int MaxBattleshipLossShots = BattleshipRules.CellCount - 1;
 
     /// <summary>A Memory game left running for a day is not a result.</summary>
     public const int MaxDurationMs = 24 * 60 * 60 * 1000;

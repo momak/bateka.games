@@ -7,5 +7,6 @@ public enum GameKind
     TicTacToe,
     ConnectFour,
     Mastermind,
-    DotsAndBoxes
+    DotsAndBoxes,
+    Battleship
 }

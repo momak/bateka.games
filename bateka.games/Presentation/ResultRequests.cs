@@ -1,4 +1,5 @@
 using bateka.games.Engine;
+using bateka.games.Engine.Battleship;
 using bateka.games.Engine.ConnectFour;
 using bateka.games.Engine.DotsAndBoxes;
 using bateka.games.Engine.Mastermind;
@@ -71,6 +72,15 @@ public static class ResultRequests
         Difficulty = game.Difficulty,
         Columns = game.Board.Size,
         Score = game.YourScore
+    };
+
+    /// <summary>A finished game against the computer and how many shots you needed.</summary>
+    public static RecordGameResultRequest ForBattleship(BattleshipGame game) => new()
+    {
+        Game = GameKind.Battleship,
+        Outcome = game.Winner == BattleshipPlayer.You ? GameOutcome.Win : GameOutcome.Loss,
+        Difficulty = game.Difficulty,
+        Moves = game.YourShots
     };
 
     /// <summary>Against the computer only; two-player games aren't sent.</summary>

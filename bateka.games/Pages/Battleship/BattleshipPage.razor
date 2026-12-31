@@ -1,0 +1,131 @@
+@page "/game/battleship"
+@inherits BusyComponentBase
+@implements IDisposable
+@using bateka.games.Components.Battleship
+@using bateka.games.Engine
+@using bateka.games.Engine.Battleship
+
+<PageTitle>Battleship · Bateka games</PageTitle>
+
+<MudStack Spacing="4" AlignItems="AlignItems.Center">
+
+    <MudText Typo="Typo.h4" Align="Align.Center" Color="Color.Primary">
+        Battleship
+    </MudText>
+
+    @if (Stats is null)
+    {
+        <div class="games-stats-skeleton">
+            <CardSkeleton Count="4" Height="64px" MinWidth="72px" Label="Loading your stats" />
+        </div>
+    }
+    else if (!_playing)
+    {
+        @* only before a game: during one the seas need the room *@
+        <MudPaper Elevation="2" Class="pa-4 rounded-xl" Style="width:100%; max-width:560px;">
+            <MudGrid Justify="Justify.Center" Spacing="2">
+                <MudItem xs="3">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6">@Stats.GamesPlayed</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Played</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="3">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Success">@Stats.Wins</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Wins</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="3">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Error">@Stats.Losses</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Losses</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="3">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Info">@(Stats.BestShots?.ToString() ?? "–")</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Best shots</MudText>
+                    </MudStack>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+
+    @if (!_playing)
+    {
+        <MudPaper Elevation="2" Class="pa-4 rounded-xl" Style="max-width:500px; width:100%;">
+            <MudStack Spacing="3" AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.h6">Place your fleet</MudText>
+                <MudText Typo="Typo.body2" Align="Align.Center" Color="@(_hint is null ? Color.Default : Color.Warning)">
+                    @(_hint ?? SetupHelp)
+                </MudText>
+
+                <BattleshipGrid Label="Your fleet" Ships="_fleet.Ships" Selected="_selected" Enabled="true" OnCell="OnSetupCell" />
+
+                <MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="flex-wrap">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.RotateRight"
+                               Disabled="_selected is null" OnClick="RotateSelected">
+                        Rotate
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Shuffle" OnClick="ShuffleFleet">
+                        Shuffle
+                    </MudButton>
+                </MudStack>
+
+                <MudText Typo="Typo.h6">Difficulty</MudText>
+                <MudChipSet T="Difficulty" @bind-SelectedValue="_difficulty" SelectionMode="SelectionMode.SingleSelection" CheckMark="false">
+                    @foreach (var difficulty in Difficulties)
+                    {
+                        <MudChip T="Difficulty" Value="difficulty" Color="@ChipStyle.ColorFor(difficulty)"
+                                 Variant="@ChipStyle.For(difficulty == _difficulty)">@difficulty</MudChip>
+                    }
+                </MudChipSet>
+
+                <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                           Size="Size.Large" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.PlayArrow"
+                           OnClick="StartGame">
+                    Start Game
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+    else
+    {
+        <MudText Typo="Typo.h6" Align="Align.Center" Color="@StatusColor" aria-live="polite">@StatusMessage</MudText>
+
+        <div class="seas">
+            <div class="seas__enemy">
+                <div class="seas__title">Their sea · @_game.YourShots @(_game.YourShots == 1 ? "shot" : "shots")</div>
+                <BattleshipGrid Label="Their sea" Cells="_game.EnemySea.Cells()" Ships="EnemyShips"
+                                LastCell="LastCellOf(BattleshipPlayer.You)" Enabled="CanFire" OnCell="OnFireAsync" />
+                <FleetStatus Label="Their fleet" Sea="_game.EnemySea" />
+            </div>
+            <div class="seas__own">
+                <div class="seas__title">Your sea</div>
+                <BattleshipGrid Label="Your sea" Compact="true" Cells="_game.YourSea.Cells()" Ships="_game.YourSea.Fleet.Ships"
+                                LastCell="LastCellOf(BattleshipPlayer.Computer)" />
+                <FleetStatus Label="Your fleet" Sea="_game.YourSea" />
+            </div>
+        </div>
+
+        <MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="flex-wrap">
+            @if (_game.IsOver)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Replay" OnClick="StartGame">
+                    Play Again
+                </MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" Color="Color.Default"
+                       StartIcon="@Icons.Material.Filled.ArrowBack"
+                       Disabled="_computerPlaying" OnClick="BackToSetup">
+                @(_game.IsOver ? "Change Fleet" : "Give Up")
+            </MudButton>
+        </MudStack>
+    }
+
+</MudStack>

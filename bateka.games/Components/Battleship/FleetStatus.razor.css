@@ -1,0 +1,33 @@
+.fleet {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+}
+
+.hull {
+    position: relative;
+    display: flex;
+    gap: 2px;
+}
+
+.deck {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: #90a4ae;
+}
+
+.hull--sunk .deck {
+    background: #c62828;
+    opacity: 0.55;
+}
+
+.hull--sunk::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -3px;
+    right: -3px;
+    border-top: 2px solid var(--mud-palette-text-primary);
+}

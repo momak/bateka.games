@@ -1,0 +1,23 @@
+@* One sea: 10×10 cells with the ships drawn underneath them. Used to place your fleet, to shoot at
+   theirs and to show yours. Which ships to draw is the page's choice — it never gets hidden ones. *@
+<div class="sea @(Compact ? "sea--compact" : null) @(Enabled ? "sea--enabled" : null)" role="group" aria-label="@Label">
+
+    @foreach (var ship in Ships)
+    {
+        <div class="@ShipClass(ship)" style="@ShipArea(ship)" @key="ship.Ship"></div>
+    }
+
+    @for (var i = 0; i < BattleshipRules.CellCount; i++)
+    {
+        var cell = i;
+        var state = Cells is null ? SeaCell.Unknown : Cells[cell];
+        <button type="button" class="@CellClass(cell, state)" style="@CellArea(cell)"
+                aria-label="@BattleshipText.CellLabel(cell, state)"
+                disabled="@(!CanTap(state))" @onclick="() => OnCell.InvokeAsync(cell)">
+            @if (state != SeaCell.Unknown)
+            {
+                <span class="peg"></span>
+            }
+        </button>
+    }
+</div>

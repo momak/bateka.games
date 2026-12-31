@@ -89,6 +89,7 @@ public sealed class MatchRulesTests
     [InlineData(GameKind.TicTacToe, true)]
     [InlineData(GameKind.ConnectFour, true)]
     [InlineData(GameKind.DotsAndBoxes, true)]
+    [InlineData(GameKind.Battleship, false)]
     [InlineData(GameKind.Snake, false)]
     [InlineData(GameKind.Memory, false)]
     public void Only_two_player_games_are_online(GameKind game, bool supported)

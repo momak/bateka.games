@@ -22,7 +22,8 @@ public static class GameStatsCalculator
             TicTacToe(byGame[GameKind.TicTacToe]),
             ConnectFour(byGame[GameKind.ConnectFour]),
             Mastermind(byGame[GameKind.Mastermind]),
-            DotsAndBoxes(byGame[GameKind.DotsAndBoxes]));
+            DotsAndBoxes(byGame[GameKind.DotsAndBoxes]),
+            Battleship(byGame[GameKind.Battleship]));
     }
 
     private static SnakeStatsDto Snake(IEnumerable<GameResult> games)
@@ -89,6 +90,14 @@ public static class GameStatsCalculator
         var list = games.ToList();
         var (played, wins, losses, draws, streak, longest) = Record(list);
         return new DotsAndBoxesStatsDto(played, wins, losses, draws, streak, longest, list.Sum(g => g.Score ?? 0));
+    }
+
+    private static BattleshipStatsDto Battleship(IEnumerable<GameResult> games)
+    {
+        var list = games.ToList();
+        var (played, wins, losses, _, streak, longest) = Record(list);
+        var bestShots = list.Where(g => g.Outcome == GameOutcome.Win).Min(g => g.Moves);
+        return new BattleshipStatsDto(played, wins, losses, streak, longest, bestShots);
     }
 
     /// <summary>Wins, losses, draws and win streaks, in the order the games were played.</summary>
