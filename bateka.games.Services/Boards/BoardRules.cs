@@ -6,8 +6,8 @@ namespace bateka.games.Services.Boards;
 
 /// <summary>
 /// How a board ranks players. Snake: best score. Memory: fewest moves, then fastest. Tic Tac Toe,
-/// Connect Four, Dots and Boxes and Battleship: most wins, then best win rate. Mastermind: the best solve's points, then its time —
-/// only solved games put you on it. A tie goes to whoever got there first.
+/// Connect Four, Dots and Boxes and Battleship: most wins, then best win rate. Mastermind: the best solve's points, then its time.
+/// Minesweeper: the fastest win. In those two only a solved / won game puts you on the board. A tie goes to whoever got there first.
 /// </summary>
 public static class BoardRules
 {
@@ -16,7 +16,7 @@ public static class BoardRules
 
     /// <summary>
     /// The player's standing from their results on that board (any order), or null when they aren't on
-    /// it: no results — or, in Mastermind, nothing solved yet.
+    /// it: no results — or, in Mastermind and Minesweeper, nothing solved yet.
     /// </summary>
     public static BoardEntry? EntryFor(BoardKey board, string player, IEnumerable<GameResult> results)
     {
@@ -28,6 +28,7 @@ public static class BoardRules
             GameKind.Snake => SnakeEntry(player, games),
             GameKind.Memory => MemoryEntry(player, games),
             GameKind.Mastermind => MastermindEntry(player, games),
+            GameKind.Minesweeper => MinesweeperEntry(player, games),
             _ => WinsEntry(player, games)
         };
     }
@@ -35,8 +36,8 @@ public static class BoardRules
     /// <summary>Below zero: <paramref name="a"/> ranks above <paramref name="b"/>.</summary>
     public static int Compare(GameKind game, BoardEntry a, BoardEntry b)
     {
-        var byValue = game == GameKind.Memory
-            ? a.Value.CompareTo(b.Value)    // fewer moves first
+        var byValue = game is GameKind.Memory or GameKind.Minesweeper
+            ? a.Value.CompareTo(b.Value)    // fewer moves / less time first
             : b.Value.CompareTo(a.Value);   // higher score / more wins / more points first
         if (byValue != 0) return byValue;
 
@@ -71,6 +72,12 @@ public static class BoardRules
         var best = solved.OrderByDescending(g => g.Score ?? 0).ThenBy(g => g.DurationMs ?? int.MaxValue).ThenBy(g => g.PlayedAt).First();
         var solve = new MastermindSolveDto(best.Columns ?? 0, best.Colours ?? 0, best.AllowRepeats ?? false, best.Moves ?? 0);
         return new BoardEntry(player, best.Score ?? 0, (best.DurationMs ?? 0) / MillisecondsPerSecond, games.Count, best.PlayedAt, solve);
+    }
+
+    private static BoardEntry? MinesweeperEntry(string player, List<GameResult> games)
+    {
+        var best = games.Where(g => g is { Outcome: GameOutcome.Win, DurationMs: not null }).OrderBy(g => g.DurationMs).ThenBy(g => g.PlayedAt).FirstOrDefault();
+        return best is null ? null : new BoardEntry(player, best.DurationMs!.Value, null, games.Count, best.PlayedAt);
     }
 
     private static BoardEntry WinsEntry(string player, List<GameResult> games)

@@ -4,7 +4,7 @@ namespace bateka.games.Shared.Contracts.Leaderboards;
 /// One player on a board. What <see cref="Value"/> and <see cref="Tiebreak"/> mean depends on the game:
 /// Snake — best score. Memory — fewest moves, then seconds. Tic Tac Toe / Connect Four — wins,
 /// then win rate (%). Mastermind — points of the best solve, then its seconds; <see cref="Solve"/>
-/// says which board and how many guesses.
+/// says which board and how many guesses. Minesweeper — milliseconds of the fastest win.
 /// </summary>
 /// <param name="Player">The Bateka username.</param>
 /// <param name="Games">Games played on this board.</param>

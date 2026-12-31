@@ -8,7 +8,7 @@ public static class GameNames
 {
     public static readonly IReadOnlyList<GameKind> All =
         [GameKind.Snake, GameKind.Memory, GameKind.TicTacToe, GameKind.ConnectFour, GameKind.Mastermind, GameKind.DotsAndBoxes,
-            GameKind.Battleship];
+            GameKind.Battleship, GameKind.Minesweeper];
 
     public static string Of(GameKind game) => game switch
     {
@@ -18,6 +18,7 @@ public static class GameNames
         GameKind.Mastermind => "Mastermind",
         GameKind.DotsAndBoxes => "Dots and Boxes",
         GameKind.Battleship => "Battleship",
+        GameKind.Minesweeper => "Minesweeper",
         _ => "Connect Four"
     };
 
@@ -31,5 +32,6 @@ public static class GameNames
         };
 
     public static bool HasDifficulty(GameKind game) =>
-        game is GameKind.TicTacToe or GameKind.ConnectFour or GameKind.DotsAndBoxes or GameKind.Battleship;
+        game is GameKind.TicTacToe or GameKind.ConnectFour or GameKind.DotsAndBoxes or GameKind.Battleship
+            or GameKind.Minesweeper;
 }

@@ -4,6 +4,7 @@ using bateka.games.Engine.ConnectFour;
 using bateka.games.Engine.DotsAndBoxes;
 using bateka.games.Engine.Mastermind;
 using bateka.games.Engine.Memory;
+using bateka.games.Engine.Minesweeper;
 using bateka.games.Engine.Snake;
 using bateka.games.Engine.TicTacToe;
 using bateka.games.Shared.Contracts.Games;
@@ -81,6 +82,15 @@ public static class ResultRequests
         Outcome = game.Winner == BattleshipPlayer.You ? GameOutcome.Win : GameOutcome.Loss,
         Difficulty = game.Difficulty,
         Moves = game.YourShots
+    };
+
+    /// <summary>A won or lost game and its exact time: that's what the board ranks.</summary>
+    public static RecordGameResultRequest ForMinesweeper(MinesweeperGame game, TimeSpan elapsed) => new()
+    {
+        Game = GameKind.Minesweeper,
+        Outcome = game.Status == MinesweeperStatus.Won ? GameOutcome.Win : GameOutcome.Loss,
+        Difficulty = game.Difficulty,
+        DurationMs = (int)elapsed.TotalMilliseconds
     };
 
     /// <summary>Against the computer only; two-player games aren't sent.</summary>

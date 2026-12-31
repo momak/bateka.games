@@ -1,0 +1,121 @@
+@page "/game/minesweeper"
+@inherits BusyComponentBase
+@implements IDisposable
+@using bateka.games.Components.Minesweeper
+@using bateka.games.Engine
+@using bateka.games.Engine.Minesweeper
+
+<PageTitle>Minesweeper · Bateka games</PageTitle>
+
+<MudStack Spacing="3" AlignItems="AlignItems.Center">
+
+    <MudText Typo="Typo.h4" Align="Align.Center" Color="Color.Primary">Minesweeper</MudText>
+
+    @if (Stats is null)
+    {
+        <div class="games-stats-skeleton">
+            <CardSkeleton Count="4" Height="64px" MinWidth="72px" Label="Loading your stats" />
+        </div>
+    }
+    else if (!_playing)
+    {
+        @* only before a game: during one the field needs the room *@
+        <MudPaper Elevation="2" Class="pa-4 rounded-xl" Style="width:100%; max-width:500px;">
+            <MudGrid Justify="Justify.Center" Spacing="2">
+                <MudItem xs="3">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6">@Stats.GamesPlayed</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Played</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="3">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Success">@Stats.Wins</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Wins</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="3">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Error">@Stats.Losses</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Losses</MudText>
+                    </MudStack>
+                </MudItem>
+                <MudItem xs="3">
+                    <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                        <MudText Typo="Typo.h6" Color="Color.Info">@BestText</MudText>
+                        <MudText Typo="Typo.caption" Class="mud-text-secondary">Best @_difficulty</MudText>
+                    </MudStack>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+
+    @if (!_playing)
+    {
+        <MudPaper Elevation="2" Class="pa-4 rounded-xl" Style="max-width:500px; width:100%;">
+            <MudStack Spacing="3" AlignItems="AlignItems.Center">
+                <MudText Typo="Typo.h6">Difficulty</MudText>
+                <MudChipSet T="Difficulty" @bind-SelectedValue="_difficulty" SelectionMode="SelectionMode.SingleSelection" CheckMark="false">
+                    @foreach (var difficulty in Difficulties)
+                    {
+                        <MudChip T="Difficulty" Value="difficulty" Color="@ChipStyle.ColorFor(difficulty)"
+                                 Variant="@ChipStyle.For(difficulty == _difficulty)">@difficulty</MudChip>
+                    }
+                </MudChipSet>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@SetupText(_difficulty)</MudText>
+
+                <MudText Typo="Typo.body2" Align="Align.Center">
+                    A number tells how many mines touch it. The first tap is always safe, and the clock starts with it.
+                    Hold a cell (or right-click) to flag it. Tap a number whose mines are all flagged to open the rest around it.
+                </MudText>
+
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.PlayArrow" OnClick="StartGame">
+                    Start Game
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+    else
+    {
+        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="flex-wrap">
+            <MudChip T="string" Color="Color.Primary">💣 @_game.MinesLeft</MudChip>
+            <MudChip T="string" Color="Color.Secondary" Icon="@Icons.Material.Filled.Timer">@ClockText</MudChip>
+        </MudStack>
+
+        @if (_game.IsOver)
+        {
+            <MudText Typo="Typo.h6" Align="Align.Center" Color="@(_game.Status == MinesweeperStatus.Won ? Color.Success : Color.Error)"
+                     aria-live="polite">@ResultText</MudText>
+        }
+
+        <MinesweeperGrid Setup="_game.Setup" Cells="_game.Cells()" Enabled="!_game.IsOver" OnTap="OnTapAsync" OnFlag="ToggleFlag" />
+
+        <MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="flex-wrap">
+            @if (_game.IsOver)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Replay" OnClick="StartGame">
+                    Play Again
+                </MudButton>
+            }
+            else
+            {
+                @* what a tap does; both always in view, the picked one filled *@
+                <MudButton Variant="@ChipStyle.For(!_flagging)" Color="Color.Primary" aria-pressed="@AriaPressed(!_flagging)"
+                           StartIcon="@Icons.Material.Filled.TouchApp" OnClick="() => _flagging = false">
+                    Dig
+                </MudButton>
+                <MudButton Variant="@ChipStyle.For(_flagging)" Color="Color.Primary" aria-pressed="@AriaPressed(_flagging)"
+                           StartIcon="@Icons.Material.Filled.Flag" OnClick="() => _flagging = true">
+                    Flag
+                </MudButton>
+            }
+            <MudButton Variant="Variant.Text" Color="Color.Default"
+                       StartIcon="@Icons.Material.Filled.ArrowBack" OnClick="BackToSetup">
+                Change Level
+            </MudButton>
+        </MudStack>
+    }
+
+</MudStack>

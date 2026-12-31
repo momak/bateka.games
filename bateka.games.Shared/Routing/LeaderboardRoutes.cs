@@ -5,7 +5,7 @@ namespace bateka.games.Shared.Routing;
 
 /// <summary>
 /// One game's all-time board. Snake and Mastermind have one board; Memory one per size
-/// (<c>?pairs=6</c>); Tic Tac Toe, Connect Four, Dots and Boxes and Battleship one per
+/// (<c>?pairs=6</c>); Tic Tac Toe, Connect Four, Dots and Boxes, Battleship and Minesweeper one per
 /// difficulty (<c>?difficulty=hard</c>).
 /// </summary>
 public static class LeaderboardRoutes

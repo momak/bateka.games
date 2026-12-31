@@ -51,7 +51,7 @@ public sealed class BattleshipGameTests
         Assert.Equal(BattleshipRules.FleetCells, game.YourShots);
         Assert.Equal(ShipKind.Destroyer, game.LastShot!.Sunk);
         Assert.False(game.AiFire());
-        Assert.False(Enumerable.Range(0, BattleshipRules.CellCount).Any(game.Fire));
+        Assert.DoesNotContain(Enumerable.Range(0, BattleshipRules.CellCount), cell => game.Fire(cell));
     }
 
     [Fact]

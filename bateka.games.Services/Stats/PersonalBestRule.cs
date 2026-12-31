@@ -6,7 +6,8 @@ namespace bateka.games.Services.Stats;
 
 /// <summary>
 /// Whether a new result beats your own best: Snake's high score, Memory's fewest moves (then
-/// fastest) on that board size, or a Mastermind solve worth more points than any before. The other
+/// fastest) on that board size, a Mastermind solve worth more points than any before, or the fastest
+/// Minesweeper win on that difficulty. The other
 /// games count wins, so they have no single best.
 /// </summary>
 public static class PersonalBestRule
@@ -19,8 +20,13 @@ public static class PersonalBestRule
         GameKind.Snake => (result.Score ?? 0) > before.Snake.HighScore,
         GameKind.Memory => BeatsMemoryBest(result, before.Memory),
         GameKind.Mastermind => result.Outcome == GameOutcome.Win && (result.Score ?? 0) > before.Mastermind.BestPoints,
+        GameKind.Minesweeper => BeatsMinesweeperBest(result, before.Minesweeper),
         _ => false
     };
+
+    private static bool BeatsMinesweeperBest(GameResult result, MinesweeperStatsDto before) =>
+        result is { Outcome: GameOutcome.Win, Difficulty: { } difficulty, DurationMs: { } time }
+        && (before.BestMs(difficulty) is not { } best || time < best);
 
     private static bool BeatsMemoryBest(GameResult result, MemoryStatsDto before)
     {

@@ -46,6 +46,9 @@ public static class Players
     public static GameResult Battleship(string player, GameOutcome outcome, int shots, int minute, Difficulty difficulty = Difficulty.Hard) =>
         New(player, GameKind.Battleship, outcome, minute, r => { r.Moves = shots; r.Difficulty = difficulty; });
 
+    public static GameResult Minesweeper(string player, GameOutcome outcome, int milliseconds, int minute, Difficulty difficulty = Difficulty.Hard) =>
+        New(player, GameKind.Minesweeper, outcome, minute, r => { r.DurationMs = milliseconds; r.Difficulty = difficulty; });
+
     private static GameResult New(string player, GameKind game, GameOutcome outcome, int minute, Action<GameResult> fill)
     {
         var result = new GameResult { Id = Guid.NewGuid(), UserId = player, Game = game, Outcome = outcome, PlayedAt = At(minute) };

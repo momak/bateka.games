@@ -8,9 +8,11 @@ public sealed record MyStatsDto(
     ConnectFourStatsDto ConnectFour,
     MastermindStatsDto Mastermind,
     DotsAndBoxesStatsDto DotsAndBoxes,
-    BattleshipStatsDto Battleship)
+    BattleshipStatsDto Battleship,
+    MinesweeperStatsDto Minesweeper)
 {
     public static readonly MyStatsDto Empty =
         new(SnakeStatsDto.Empty, MemoryStatsDto.Empty, TicTacToeStatsDto.Empty, ConnectFourStatsDto.Empty,
-            MastermindStatsDto.Empty, DotsAndBoxesStatsDto.Empty, BattleshipStatsDto.Empty);
+            MastermindStatsDto.Empty, DotsAndBoxesStatsDto.Empty, BattleshipStatsDto.Empty,
+            MinesweeperStatsDto.Empty);
 }

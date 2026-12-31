@@ -1,0 +1,71 @@
+/* Square cells: at most 44px, smaller when the screen is short (never under 34px — then the page
+   scrolls), and never wider than the screen. */
+.field {
+    --cell: clamp(34px, calc((100dvh - 300px) / var(--rows)), 44px);
+    display: grid;
+    grid-template-columns: repeat(var(--columns), 1fr);
+    width: min(100%, calc(var(--cell) * var(--columns)));
+    margin: 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid #1f2937;
+    border-radius: 0;
+    background: #64748b;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.28), inset -2px -2px 0 rgba(0, 0, 0, 0.28);
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: default;
+}
+
+.field--enabled .cell {
+    cursor: pointer;
+}
+
+.cell:focus-visible {
+    outline: 3px solid #ffd54f;
+    outline-offset: -3px;
+}
+
+/* only where there is a real pointer: on a phone the hover would stick after a tap */
+@media (hover: hover) {
+    .field--enabled .cell:not(.cell--open):hover {
+        background: #7c8ba1;
+    }
+}
+
+.cell--open {
+    background: #e2e8f0;
+    border-color: #b6c2d1;
+    box-shadow: none;
+}
+
+.cell--exploded {
+    background: #d32f2f;
+    box-shadow: none;
+}
+
+/* the classic number colours, dark enough to read on the open cells */
+.cell--n1 { color: #1d4ed8; }
+.cell--n2 { color: #15803d; }
+.cell--n3 { color: #c81e1e; }
+.cell--n4 { color: #312e81; }
+.cell--n5 { color: #7f1d1d; }
+.cell--n6 { color: #0e7490; }
+.cell--n7 { color: #111827; }
+.cell--n8 { color: #4b5563; }

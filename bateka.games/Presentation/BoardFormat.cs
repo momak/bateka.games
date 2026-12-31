@@ -16,6 +16,7 @@ public static class BoardFormat
         GameKind.Snake => Points(row.Value),
         GameKind.Memory => $"{Moves(row.Value)} · {TimeFormat.MinutesSeconds(row.Tiebreak ?? 0)}",
         GameKind.Mastermind => row.Solve is { } solve ? $"{Points(row.Value)} · {Solve(solve)}" : Points(row.Value),
+        GameKind.Minesweeper => TimeFormat.Tenths(row.Value),
         _ => $"{Wins(row.Value)} · {row.Tiebreak ?? 0:0}%"
     };
 
@@ -28,6 +29,7 @@ public static class BoardFormat
     {
         GameKind.Snake or GameKind.Mastermind => Points(value),
         GameKind.Memory => Moves(value),
+        GameKind.Minesweeper => TimeFormat.Tenths(value),
         _ => Wins(value)
     };
 

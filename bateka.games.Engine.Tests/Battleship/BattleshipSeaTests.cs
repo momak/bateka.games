@@ -18,7 +18,7 @@ public sealed class BattleshipSeaTests
         Assert.Equal(SeaCell.Sunk, _sea.Cells()[80]);
         Assert.Equal(SeaCell.Sunk, _sea.Cells()[81]);
         Assert.Equal(SeaCell.Miss, _sea.Cells()[99]);
-        Assert.False(_sea.Afloat.Contains(ShipKind.Destroyer));
+        Assert.DoesNotContain(ShipKind.Destroyer, _sea.Afloat);
         Assert.Equal(3, _sea.ShotsFired);
     }
 

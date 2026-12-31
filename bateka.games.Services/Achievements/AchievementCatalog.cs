@@ -26,6 +26,7 @@ public static class AchievementCatalog
     private const int MastermindColours = 8;
     private const int ChainMasterSize = 5;
     private const int SharpshooterShots = 45;
+    private const int QuickSweepSeconds = 30;
 
     public static readonly IReadOnlyList<AchievementDefinition> All =
     [
@@ -97,6 +98,14 @@ public static class AchievementCatalog
             c => c.Stats.Battleship.BestShots <= SharpshooterShots),
         new("bs.admiral", "🎖️", "Admiral", "Beat the computer at Battleship on Hard.",
             c => c.Results.Any(r => r.Game == GameKind.Battleship && r.Outcome == GameOutcome.Win && r.Difficulty == Difficulty.Hard)),
+
+        // Minesweeper
+        new("ms.first-win", "🚩", "All Clear", "Win your first Minesweeper game.",
+            c => c.Stats.Minesweeper.Wins >= 1),
+        new("ms.quick-sweep", "🧨", "Quick Sweep", $"Clear a Minesweeper board in {QuickSweepSeconds} seconds or less.",
+            c => c.Stats.Minesweeper.BestTimes.Any(best => best.DurationMs <= QuickSweepSeconds * 1000)),
+        new("ms.bomb-squad", "💣", "Bomb Squad", "Win Minesweeper on Hard.",
+            c => c.Stats.Minesweeper.BestMs(Difficulty.Hard) is not null),
 
         // Every game
         new("all.gamer", "🎮", "Gamer", "Play all four games at least once.",

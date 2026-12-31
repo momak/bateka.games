@@ -1,6 +1,9 @@
 namespace bateka.games.Engine;
 
-/// <summary>How hard the computer plays (Tic Tac Toe, Connect Four, Dots and Boxes, Battleship).</summary>
+/// <summary>
+/// How hard the computer plays (Tic Tac Toe, Connect Four, Dots and Boxes, Battleship) — or, in
+/// Minesweeper, how big the board is.
+/// </summary>
 public enum Difficulty
 {
     /// <summary>Random moves.</summary>

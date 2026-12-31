@@ -1,0 +1,16 @@
+@* The field. A tap is OnTap; a long press or a right-click is OnFlag — the page decides what a tap does. *@
+<div class="field @(Enabled ? "field--enabled" : null)" style="@FieldStyle" role="group" aria-label="Minefield"
+     @oncontextmenu:preventDefault="true">
+
+    @for (var i = 0; i < Cells.Count; i++)
+    {
+        var cell = i;
+        <button type="button" @key="cell" class="@CellClass(Cells[cell])" aria-label="@CellLabel(cell)"
+                @onclick="() => TapAsync(cell)"
+                @onpointerdown="e => PressAsync(cell, e)"
+                @onpointerup="Release" @onpointercancel="Release" @onpointerleave="Release"
+                @oncontextmenu="() => RightClickAsync(cell)">
+            @CellText(Cells[cell])
+        </button>
+    }
+</div>

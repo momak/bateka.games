@@ -23,7 +23,8 @@ public static class GameStatsCalculator
             ConnectFour(byGame[GameKind.ConnectFour]),
             Mastermind(byGame[GameKind.Mastermind]),
             DotsAndBoxes(byGame[GameKind.DotsAndBoxes]),
-            Battleship(byGame[GameKind.Battleship]));
+            Battleship(byGame[GameKind.Battleship]),
+            Minesweeper(byGame[GameKind.Minesweeper]));
     }
 
     private static SnakeStatsDto Snake(IEnumerable<GameResult> games)
@@ -98,6 +99,21 @@ public static class GameStatsCalculator
         var (played, wins, losses, _, streak, longest) = Record(list);
         var bestShots = list.Where(g => g.Outcome == GameOutcome.Win).Min(g => g.Moves);
         return new BattleshipStatsDto(played, wins, losses, streak, longest, bestShots);
+    }
+
+    private static MinesweeperStatsDto Minesweeper(IEnumerable<GameResult> games)
+    {
+        var list = games.ToList();
+        if (list.Count == 0) return MinesweeperStatsDto.Empty;
+
+        var (played, wins, losses, _, streak, longest) = Record(list);
+        var bests = list
+            .Where(g => g is { Outcome: GameOutcome.Win, Difficulty: not null, DurationMs: not null })
+            .GroupBy(g => g.Difficulty!.Value)
+            .OrderBy(g => g.Key)
+            .Select(g => new MinesweeperBestDto(g.Key, g.Min(x => x.DurationMs!.Value)))
+            .ToList();
+        return new MinesweeperStatsDto(played, wins, losses, streak, longest, bests);
     }
 
     /// <summary>Wins, losses, draws and win streaks, in the order the games were played.</summary>

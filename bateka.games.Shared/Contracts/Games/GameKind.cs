@@ -8,5 +8,6 @@ public enum GameKind
     ConnectFour,
     Mastermind,
     DotsAndBoxes,
-    Battleship
+    Battleship,
+    Minesweeper
 }

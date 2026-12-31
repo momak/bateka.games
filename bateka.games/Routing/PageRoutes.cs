@@ -27,6 +27,7 @@ public static class PageRoutes
     public const string Mastermind = $"{Game}/mastermind";
     public const string DotsAndBoxes = $"{Game}/dotsandboxes";
     public const string Battleship = $"{Game}/battleship";
+    public const string Minesweeper = $"{Game}/minesweeper";
 
     public const string Leaderboard = "leaderboard";
 }

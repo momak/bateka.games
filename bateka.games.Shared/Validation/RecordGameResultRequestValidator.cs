@@ -146,5 +146,16 @@ public sealed class RecordGameResultRequestValidator : AbstractValidator<RecordG
             RuleFor(x => x.Length).Null().WithMessage(NotForThisGame);
             RuleFor(x => x.DurationMs).Null().WithMessage(NotForThisGame);
         });
+
+        When(x => x.Game == GameKind.Minesweeper, () =>
+        {
+            RuleFor(x => x.Outcome).Must(o => o is GameOutcome.Win or GameOutcome.Loss).WithMessage("Won or lost: there are no draws.");
+            RuleFor(x => x.Difficulty).NotNull().WithMessage(Required).IsInEnum();
+            RuleFor(x => x.DurationMs).NotNull().WithMessage(Required).InclusiveBetween(0, ResultLimits.MaxDurationMs);
+            RuleFor(x => x.Pairs).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.Score).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.Length).Null().WithMessage(NotForThisGame);
+            RuleFor(x => x.Moves).Null().WithMessage(NotForThisGame);
+        });
     }
 }
