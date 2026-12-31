@@ -6,6 +6,9 @@ public static class MatchRoutes
     public const string Base = "api/matches";
     public const string Mine = $"{Base}/mine";
 
+    /// <summary>You against each player you met online.</summary>
+    public const string Records = $"{Base}/records";
+
     public const string ById = $"{Base}/{{id:guid}}";
     public const string Join = $"{ById}/join";
     public const string Moves = $"{ById}/moves";

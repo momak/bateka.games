@@ -1,5 +1,6 @@
 using bateka.games.Domain.Entities;
 using bateka.games.Services.Abstractions;
+using bateka.games.Services.Models;
 using bateka.games.Shared.Contracts.Matches;
 
 namespace bateka.games.Services.Tests.Fakes;
@@ -25,6 +26,12 @@ public sealed class FakeMatches(MatchStore store) : IMatchRepository
             .Where(match => match.MoveDeadline <= now
                             || (match.Status == MatchStatus.Waiting && match.CreatedAt <= invitesCreatedBefore))
             .Select(match => match.Id)
+            .ToList());
+
+    public Task<IReadOnlyList<FinishedMatch>> ListFinishedAsync(string userId, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<FinishedMatch>>(store.All
+            .Where(match => match.Status == MatchStatus.Finished && (match.CreatorId == userId || match.OpponentId == userId))
+            .Select(match => new FinishedMatch(match.Game, match.CreatorId, match.OpponentId!, match.WinnerId, match.FinishedAt!.Value))
             .ToList());
 
     public void Add(Match match) => _tracked[match.Id] = (match, string.Empty, 0);

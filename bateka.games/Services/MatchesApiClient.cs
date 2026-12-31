@@ -19,6 +19,10 @@ public sealed class MatchesApiClient(HttpClient http) : ApiClientBase(http, Game
     public Task<List<MatchDto>> ListMineAsync(CancellationToken ct = default) =>
         GetAsync<List<MatchDto>>(MatchRoutes.Mine, ct);
 
+    /// <summary>Me against each player I met online, the latest first.</summary>
+    public Task<List<OpponentRecordDto>> ListRecordsAsync(CancellationToken ct = default) =>
+        GetAsync<List<OpponentRecordDto>>(MatchRoutes.Records, ct);
+
     public Task<MatchDto> JoinAsync(Guid id, CancellationToken ct = default) =>
         PostAsync<MatchDto>(MatchRoutes.JoinFor(id), body: null, ct);
 

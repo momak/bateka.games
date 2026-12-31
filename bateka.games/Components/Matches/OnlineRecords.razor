@@ -1,0 +1,36 @@
+@inherits BusyComponentBase
+
+@* Leaderboard page: you against each player you met online, in total and per game. *@
+<MudText Typo="Typo.h5">You vs others online</MudText>
+
+@if (_records is null)
+{
+    <CardSkeleton Count="2" Height="88px" MinWidth="220px" Label="Loading your records" />
+}
+else if (_records.Count == 0)
+{
+    <MudText Typo="Typo.body2" Class="mud-text-secondary">
+        No finished online matches yet — invite someone from a game's page.
+    </MudText>
+}
+else
+{
+    <div class="games-records">
+        @foreach (var record in _records)
+        {
+            <MudPaper Elevation="0" Class="bateka-panel pa-3">
+                <div class="games-record__total">
+                    <span>You vs <b>@record.Opponent</b></span>
+                    <b>@RecordFormat.Score(record.Wins, record.Losses, record.Draws)</b>
+                </div>
+                @foreach (var game in record.Games)
+                {
+                    <div class="games-record__game">
+                        <span>@GameNames.Of(game.Game)</span>
+                        <span>@RecordFormat.Score(game.Wins, game.Losses, game.Draws)</span>
+                    </div>
+                }
+            </MudPaper>
+        }
+    </div>
+}

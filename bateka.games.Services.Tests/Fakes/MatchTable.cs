@@ -24,6 +24,9 @@ public sealed class MatchTable
     public MatchService As(AuthUser user) =>
         new(new FakeMatches(Store), new FakePlayers(), Notifier, TestUsers.Directory(), new FakeCurrentUser(user), Clock);
 
+    public MatchRecordService RecordsOf(AuthUser user) =>
+        new(new FakeMatches(Store), TestUsers.Directory(), new FakeCurrentUser(user));
+
     public MatchClockService ClockService() => new(new FakeMatches(Store), Notifier, TestUsers.Directory(), Clock);
 
     /// <summary>Ana's invite: for anyone, or for <paramref name="opponent"/> only.</summary>

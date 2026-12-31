@@ -1,4 +1,5 @@
 using bateka.games.Domain.Entities;
+using bateka.games.Services.Models;
 
 namespace bateka.games.Services.Abstractions;
 
@@ -15,6 +16,9 @@ public interface IMatchRepository
     /// or waiting since before <paramref name="invitesCreatedBefore"/>. For the clock.
     /// </summary>
     Task<IReadOnlyList<Guid>> ListDueAsync(DateTime now, DateTime invitesCreatedBefore, CancellationToken ct);
+
+    /// <summary>Every match the user finished, in short. For the records.</summary>
+    Task<IReadOnlyList<FinishedMatch>> ListFinishedAsync(string userId, CancellationToken ct);
 
     void Add(Match match);
 

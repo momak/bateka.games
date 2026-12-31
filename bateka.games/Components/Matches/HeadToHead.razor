@@ -1,0 +1,9 @@
+@inherits BusyComponentBase
+
+@* Under a finished match: the two players' score in this game so far. Nothing while loading. *@
+@if (_record is not null)
+{
+    <MudText Typo="Typo.body2" Align="Align.Center" Class="mud-text-secondary">
+        You vs @Opponent in @GameNames.Of(Game): <b>@RecordFormat.Score(_record.Wins, _record.Losses, _record.Draws)</b>
+    </MudText>
+}

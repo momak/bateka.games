@@ -1,0 +1,23 @@
+/* Cards that wrap: one across on a phone, more on wider screens. */
+.games-records {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+}
+
+.games-record__total,
+.games-record__game {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.games-record__total {
+    margin-bottom: 6px;
+}
+
+.games-record__game {
+    font-size: 0.875rem;
+    color: var(--mud-palette-text-secondary);
+}

@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<NoteService>();
         services.AddScoped<AchievementService>();
         services.AddScoped<MatchService>();
+        services.AddScoped<MatchRecordService>();
         services.AddScoped<MatchClockService>();
         services.AddScoped<PlayerService>();
         return services;

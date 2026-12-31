@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="bateka.games.Engine.Tests/bateka.games.Engine.Tests.csproj" />
+    <Project Path="bateka.games.Repositories.Tests/bateka.games.Repositories.Tests.csproj" />
     <Project Path="bateka.games.Services.Tests/bateka.games.Services.Tests.csproj" />
   </Folder>
 </Solution>

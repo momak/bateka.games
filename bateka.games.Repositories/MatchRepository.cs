@@ -1,6 +1,7 @@
 using bateka.games.Data;
 using bateka.games.Domain.Entities;
 using bateka.games.Services.Abstractions;
+using bateka.games.Services.Models;
 using bateka.games.Shared.Contracts.Matches;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,6 +37,13 @@ public sealed class MatchRepository(GamesDbContext db) : IMatchRepository
             .Where(x => ((x.Status == MatchStatus.Playing || x.Status == MatchStatus.Placing) && x.MoveDeadline <= now)
                      || (x.Status == MatchStatus.Waiting && x.CreatedAt <= invitesCreatedBefore))
             .Select(x => x.Id)
+            .ToListAsync(ct);
+
+    // uses the (CreatorId, Status) and (OpponentId, Status) indexes
+    public async Task<IReadOnlyList<FinishedMatch>> ListFinishedAsync(string userId, CancellationToken ct) =>
+        await db.Matches.AsNoTracking()
+            .Where(x => x.Status == MatchStatus.Finished && (x.CreatorId == userId || x.OpponentId == userId))
+            .Select(x => new FinishedMatch(x.Game, x.CreatorId, x.OpponentId!, x.WinnerId, x.FinishedAt!.Value))
             .ToListAsync(ct);
 
     public void Add(Match match) => db.Matches.Add(match);

@@ -184,6 +184,11 @@
             }
         }
 
+        @if (match.Status == MatchStatus.Finished && MatchFormat.OpponentOf(match, _me) is { } opponent)
+        {
+            <HeadToHead @key="match.Id" Opponent="@opponent" Game="match.Game" />
+        }
+
         @if (match.Status == MatchStatus.Finished && match.RematchId is not null)
         {
             <MudText Typo="Typo.body2" Color="Color.Primary">🔁 A rematch is waiting</MudText>
