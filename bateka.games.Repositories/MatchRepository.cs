@@ -17,7 +17,7 @@ public sealed class MatchRepository(GamesDbContext db) : IMatchRepository
         var mine = db.Matches.Where(x => x.CreatorId == userId || x.OpponentId == userId || x.InvitedId == userId);
 
         var open = await mine
-            .Where(x => x.Status == MatchStatus.Waiting || x.Status == MatchStatus.Playing)
+            .Where(x => x.Status == MatchStatus.Waiting || x.Status == MatchStatus.Placing || x.Status == MatchStatus.Playing)
             .OrderBy(x => x.CreatedAt)
             .ToListAsync(ct);
 
@@ -33,7 +33,7 @@ public sealed class MatchRepository(GamesDbContext db) : IMatchRepository
     // uses the (Status, MoveDeadline) and (Status, CreatedAt) indexes
     public async Task<IReadOnlyList<Guid>> ListDueAsync(DateTime now, DateTime invitesCreatedBefore, CancellationToken ct) =>
         await db.Matches.AsNoTracking()
-            .Where(x => (x.Status == MatchStatus.Playing && x.MoveDeadline <= now)
+            .Where(x => ((x.Status == MatchStatus.Playing || x.Status == MatchStatus.Placing) && x.MoveDeadline <= now)
                      || (x.Status == MatchStatus.Waiting && x.CreatedAt <= invitesCreatedBefore))
             .Select(x => x.Id)
             .ToListAsync(ct);

@@ -13,7 +13,13 @@ namespace bateka.games.Shared.Matches;
 public static class MatchRules
 {
     public static bool Supports(GameKind game) =>
-        game is GameKind.TicTacToe or GameKind.ConnectFour or GameKind.DotsAndBoxes;
+        game is GameKind.TicTacToe or GameKind.ConnectFour or GameKind.DotsAndBoxes or GameKind.Battleship;
+
+    /// <summary>
+    /// Whether the players hide something from each other. Such a match has a placing phase, and only
+    /// the server can replay it: the methods below don't work for it (the Services' MatchReferee does).
+    /// </summary>
+    public static bool HasFleets(GameKind game) => game == GameKind.Battleship;
 
     /// <summary>Whether the game is played on a board size picked when creating the match.</summary>
     public static bool HasBoardSize(GameKind game) => game == GameKind.DotsAndBoxes;
@@ -75,6 +81,7 @@ public static class MatchRules
         GameKind.ConnectFour => new ConnectFourMatchBoard(),
         GameKind.DotsAndBoxes when boardSize is { } size && DotsAndBoxesRules.IsValidSize(size) => new DotsAndBoxesMatchBoard(size),
         GameKind.DotsAndBoxes => throw new ArgumentOutOfRangeException(nameof(boardSize), boardSize, "Dots and Boxes needs a board size of 3, 4 or 5."),
+        GameKind.Battleship => throw new ArgumentOutOfRangeException(nameof(game), game, "Needs both fleets, which only the server has."),
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "Not playable online.")
     };
 }

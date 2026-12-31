@@ -20,6 +20,7 @@ public static class MatchEnding
     {
         match.Status = MatchStatus.Cancelled;
         match.EndReason = reason;
+        match.MoveDeadline = null;
         match.FinishedAt = at;
     }
 }

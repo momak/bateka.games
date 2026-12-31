@@ -2,7 +2,7 @@
 <div class="fleet" role="list" aria-label="@Label">
     @foreach (var ship in BattleshipRules.Ships)
     {
-        var sunk = Sea.IsSunk(ship);
+        var sunk = Sunk.Contains(ship);
         <div class="hull @(sunk ? "hull--sunk" : null)" role="listitem" title="@BattleshipText.Ship(ship)"
              aria-label="@($"{BattleshipText.Ship(ship)}, {(sunk ? "sunk" : "afloat")}")">
             @for (var i = 0; i < BattleshipRules.LengthOf(ship); i++)

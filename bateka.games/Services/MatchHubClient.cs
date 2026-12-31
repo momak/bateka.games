@@ -32,13 +32,13 @@ public sealed class MatchHubClient : IAsyncDisposable
             .WithAutomaticReconnect()
             .Build();
 
-        _connection.On<MatchDto>(MatchHubContract.MatchUpdated, match => MatchUpdated?.Invoke(match));
+        _connection.On<Guid>(MatchHubContract.InviteClosed, matchId => InviteClosed?.Invoke(matchId));
         _connection.On<MatchDto>(MatchHubContract.MyMatchChanged, match => MyMatchChanged?.Invoke(match));
         _connection.Reconnected += _ => Reconnected?.Invoke() ?? Task.CompletedTask;
     }
 
-    /// <summary>A watched match changed (a move, a join, the end).</summary>
-    public event Action<MatchDto>? MatchUpdated;
+    /// <summary>A watched match isn't an open invite any more: someone joined, or it was withdrawn.</summary>
+    public event Action<Guid>? InviteClosed;
 
     /// <summary>One of my matches changed, whatever page I'm on (an invite for me, a join, a move, the end).</summary>
     public event Action<MatchDto>? MyMatchChanged;
@@ -65,7 +65,10 @@ public sealed class MatchHubClient : IAsyncDisposable
             : (_starting ?? Task.CompletedTask).WaitAsync(ct);
     }
 
-    /// <summary>Send me this match's updates. Read the match after this, not before.</summary>
+    /// <summary>
+    /// Tell me when this match's invite closes (its players get every change anyway, through
+    /// <see cref="MyMatchChanged"/>). Read the match after this, not before.
+    /// </summary>
     public async Task WatchAsync(Guid matchId, CancellationToken ct = default)
     {
         await StartAsync(ct);

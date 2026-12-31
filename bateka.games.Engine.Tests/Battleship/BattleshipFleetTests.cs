@@ -110,5 +110,23 @@ public sealed class BattleshipFleetTests
         Assert.Null(BattleshipFleet.From([.. ships, ships[0]]));
         Assert.Null(BattleshipFleet.From([.. ships.Take(4), new ShipPlacement(ShipKind.Destroyer, 0, false)]));
         Assert.Null(BattleshipFleet.From([.. ships.Take(4), new ShipPlacement(ShipKind.Destroyer, 99, true)]));
+        Assert.Null(BattleshipFleet.From([.. ships.Take(4), new ShipPlacement((ShipKind)9, 90, true)]));
+        Assert.Null(BattleshipFleet.From([.. ships.Take(4), null!]));
+    }
+
+    [Fact]
+    public void Codes_describe_the_same_fleet()
+    {
+        for (var seed = 0; seed < 50; seed++)
+        {
+            var fleet = BattleshipFleet.CreateRandom(new Random(seed));
+
+            Assert.Equal(fleet.Ships, BattleshipFleet.FromCodes(fleet.ToCodes())!.Ships);
+        }
+
+        Assert.Null(BattleshipFleet.FromCodes([0, 1, 2]));
+        Assert.Null(BattleshipFleet.FromCodes([0, 0, 0, 0, 0]));
+        Assert.Null(BattleshipFleet.FromCodes([-5, 20, 40, 60, 80]));
+        Assert.Null(BattleshipFleet.FromCodes([200, 20, 40, 60, 80]));
     }
 }

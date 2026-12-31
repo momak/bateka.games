@@ -4,7 +4,7 @@ using bateka.games.Shared.Contracts.Matches;
 namespace bateka.games.Domain.Entities;
 
 /// <summary>
-/// An online match between two signed-in users. Only the moves are stored; the board is worked out
+/// An online match between two signed-in users. Only the moves (and Battleship's fleets) are stored; the board is worked out
 /// from them (MatchRules), so the stored state can't disagree with the rules. Not a GameResult:
 /// online matches don't count on the boards against the computer.
 /// </summary>
@@ -35,12 +35,21 @@ public class Match
     /// <summary>X / Red / blue — picked at random when the opponent joins.</summary>
     public string? FirstPlayerId { get; set; }
 
+    /// <summary>
+    /// Battleship: the creator's ships (<c>BattleshipFleet.ToCodes</c>); null until placed. Secret:
+    /// only ever sent to the creator, or to both once the match is over.
+    /// </summary>
+    public List<int>? CreatorFleet { get; set; }
+
+    /// <summary>Battleship: the opponent's ships, just as secret.</summary>
+    public List<int>? OpponentFleet { get; set; }
+
     /// <summary>Every move in order. Replace the list when adding one (EF compares lists by value).</summary>
     public List<int> Moves { get; set; } = [];
 
     public int MoveSeconds { get; set; }
 
-    /// <summary>When the player to move runs out of time; null unless playing.</summary>
+    /// <summary>When the player to move (or whoever has no fleet yet) runs out of time; null unless playing or placing.</summary>
     public DateTime? MoveDeadline { get; set; }
 
     public string? WinnerId { get; set; }

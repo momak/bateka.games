@@ -5,7 +5,7 @@ namespace bateka.games.Shared.Contracts.Matches;
 /// <summary>A new online match: its invite link is the match's id.</summary>
 public sealed class CreateMatchRequest
 {
-    /// <summary>Tic Tac Toe, Connect Four or Dots and Boxes (<c>MatchRules.Supports</c>).</summary>
+    /// <summary>Tic Tac Toe, Connect Four, Dots and Boxes or Battleship (<c>MatchRules.Supports</c>).</summary>
     public GameKind Game { get; init; }
 
     /// <summary>Dots and Boxes: boxes per side (3, 4 or 5). Null for the other games.</summary>

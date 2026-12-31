@@ -1,3 +1,4 @@
+using bateka.games.Engine.Battleship;
 using bateka.games.Engine.DotsAndBoxes;
 using bateka.games.Interop;
 using bateka.games.Presentation;
@@ -44,6 +45,9 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
     private bool _canShare;
     private bool _confirmResign;
 
+    /// <summary>An open invite I was looking at went to someone else (or was withdrawn).</summary>
+    private bool _inviteClosed;
+
     /// <summary>A direct invite hides its QR code until asked (they already have the invite on their screen).</summary>
     private bool _showQr;
     private bool _watching;
@@ -66,11 +70,14 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
 
     private string InviteUrl => Navigation.ToAbsoluteUri(MatchPageRoutes.For(Id)).ToString();
 
+    /// <summary>Battleship from placing the fleets on; the server sends what I may see, not a position.</summary>
+    private bool IsBattleshipOn => _match is { Battleship: not null, Status: not MatchStatus.Cancelled };
+
     private bool CanPlay =>
         _match is { Status: MatchStatus.Playing } && _match.PlayerToMove == _me && !IsBusy;
 
     private TimeSpan? TimeLeft =>
-        _match is { Status: MatchStatus.Playing, MoveDeadline: { } deadline } ? deadline - DateTime.UtcNow : null;
+        _match is { Status: MatchStatus.Placing or MatchStatus.Playing, MoveDeadline: { } deadline } ? deadline - DateTime.UtcNow : null;
 
     private string? Countdown => TimeLeft is { } left ? MatchFormat.Remaining(left) : null;
 
@@ -82,12 +89,14 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
         { Status: MatchStatus.Finished, Winner: not null } => Color.Error,
         { Status: MatchStatus.Finished } => Color.Warning,
         { Status: MatchStatus.Playing } m when m.PlayerToMove == _me => Color.Primary,
+        { } m when MatchFormat.MustPlaceFleet(m) => Color.Primary,
         _ => Color.Default
     };
 
     protected override async Task OnInitializedAsync()
     {
-        Hub.MatchUpdated += OnMatchUpdated;
+        Hub.MyMatchChanged += OnMatchChanged;
+        Hub.InviteClosed += OnInviteClosed;
         Hub.Reconnected += OnReconnectedAsync;
 
         _me = await LoadAsync(() => Player.GetUsernameAsync());
@@ -109,6 +118,7 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
         await Hub.UnwatchAsync(_match.Id);
         _watching = false;
         _confirmResign = false;
+        _inviteClosed = false;
         _showQr = false;
         await WatchAndReadAsync();
     }
@@ -131,7 +141,8 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
         Show(await LoadAsync(() => Matches.GetAsync(Id)));
     }
 
-    private void OnMatchUpdated(MatchDto match)
+    /// <summary>A match of mine changed — this one, or another I have open elsewhere.</summary>
+    private void OnMatchChanged(MatchDto match)
     {
         if (match.Id != Id) return;
 
@@ -139,6 +150,21 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
         _ = InvokeAsync(() =>
         {
             Show(match);
+            StateHasChanged();
+        });
+    }
+
+    /// <summary>Only news for someone with the link who isn't in the match; its players just got the match itself.</summary>
+    private void OnInviteClosed(Guid matchId)
+    {
+        if (matchId != Id) return;
+
+        _ = InvokeAsync(() =>
+        {
+            if (_match is null || _match.Creator == _me || _match.Opponent == _me || _match.Invited == _me) return;
+
+            _inviteClosed = true;
+            Show(null);
             StateHasChanged();
         });
     }
@@ -153,7 +179,9 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
     private void Show(MatchDto? match)
     {
         _match = match;
-        var started = match is { Status: MatchStatus.Playing or MatchStatus.Finished };
+
+        // Battleship can't be replayed here: the server sends the seas instead
+        var started = match is { Status: MatchStatus.Playing or MatchStatus.Finished } && !MatchRules.HasFleets(match.Game);
         _position = started ? MatchRules.Replay(match!.Game, match.Moves, match.BoardSize) : null;
         _dots = started && match!.Game == GameKind.DotsAndBoxes && match.BoardSize is { } size
             ? DotsAndBoxesBoard.Replay(size, match.Moves)?.Board
@@ -167,6 +195,10 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
     private async Task JoinAsync() =>
         await RunAsync(async () => Show(await Matches.JoinAsync(Id)));
 
+    /// <summary>Battleship: my ships are final once sent.</summary>
+    private async Task PlaceFleetAsync(IReadOnlyList<ShipPlacement> ships) =>
+        await RunAsync(async () => Show(await Matches.PlaceFleetAsync(Id, ships)));
+
     private async Task MoveAsync(int move)
     {
         if (!CanPlay) return;
@@ -174,7 +206,7 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
         await RunAsync(async () => Show(await Matches.MoveAsync(Id, move)));
     }
 
-    /// <summary>Playing: give up. Waiting (own invite): withdraw it.</summary>
+    /// <summary>Playing: give up. Placing fleets: call it off. Waiting (own invite): withdraw it.</summary>
     private async Task ResignAsync() =>
         await RunAsync(async () => Show(await Matches.ResignAsync(Id)));
 
@@ -242,7 +274,7 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
         {
             while (await clock.WaitForNextTickAsync(token))
             {
-                if (_match?.Status == MatchStatus.Playing)
+                if (TimeLeft is not null)
                 {
                     await InvokeAsync(StateHasChanged);
                 }
@@ -256,7 +288,8 @@ public partial class MatchPage : BusyComponentBase, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        Hub.MatchUpdated -= OnMatchUpdated;
+        Hub.MyMatchChanged -= OnMatchChanged;
+        Hub.InviteClosed -= OnInviteClosed;
         Hub.Reconnected -= OnReconnectedAsync;
 
         _clockStop?.Cancel();

@@ -19,14 +19,15 @@ public static class BattleshipText
 
     public static string Ship(ShipKind ship) => ship.ToString().ToLowerInvariant();
 
-    /// <summary>What the last shot did: "🔥 Hit! Shoot again", "The computer sank your cruiser".</summary>
-    public static string Shot(BattleshipShot shot) => (shot.By, shot.Outcome) switch
+    /// <summary>What the last shot did: "🔥 Hit! Shoot again", "💥 Ana sank your cruiser".</summary>
+    /// <param name="opponent">Starts a sentence: "The computer", or the other player's name.</param>
+    public static string Shot(BattleshipShot shot, string opponent) => (shot.By, shot.Outcome) switch
     {
         (BattleshipPlayer.You, ShotOutcome.Sunk) => $"💥 You sank their {Ship(shot.Sunk!.Value)}! Shoot again",
         (BattleshipPlayer.You, ShotOutcome.Hit) => "🔥 Hit! Shoot again",
         (BattleshipPlayer.You, _) => "🌊 Miss",
-        (_, ShotOutcome.Sunk) => $"💥 The computer sank your {Ship(shot.Sunk!.Value)}",
-        (_, ShotOutcome.Hit) => $"🔥 The computer hit {Cell(shot.Cell)}",
-        _ => "The computer missed — your turn"
+        (_, ShotOutcome.Sunk) => $"💥 {opponent} sank your {Ship(shot.Sunk!.Value)}",
+        (_, ShotOutcome.Hit) => $"🔥 {opponent} hit {Cell(shot.Cell)}",
+        _ => $"{opponent} missed — your turn"
     };
 }

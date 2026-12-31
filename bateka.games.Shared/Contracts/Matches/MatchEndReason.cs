@@ -7,12 +7,15 @@ public enum MatchEndReason
     Draw,
     Resigned,
 
-    /// <summary>The player to move let the clock run out, and lost.</summary>
+    /// <summary>The player to move (or the only one without a fleet) let the clock run out, and lost.</summary>
     TimedOut,
 
-    /// <summary>Its creator took the invite back before anyone joined.</summary>
+    /// <summary>The creator took the invite back, or a player left while the fleets were being placed.</summary>
     Withdrawn,
 
     /// <summary>Nobody joined in time.</summary>
-    InviteExpired
+    InviteExpired,
+
+    /// <summary>Battleship: neither player placed a fleet in time.</summary>
+    FleetsNotPlaced
 }

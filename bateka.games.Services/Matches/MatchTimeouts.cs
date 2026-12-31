@@ -5,7 +5,7 @@ using bateka.games.Shared.Matches;
 namespace bateka.games.Services.Matches;
 
 /// <summary>
-/// The clock's rules: the player to move loses when their time is up; an invite nobody joined is
+/// The clock's rules: the player to move (or the one without a fleet) loses when their time is up; an invite nobody joined is
 /// cancelled after a day. Used on every read and move (so a late clock tick never lets a late move
 /// in) and by the background clock.
 /// </summary>
@@ -18,6 +18,15 @@ public static class MatchTimeouts
         {
             var late = MatchPlayers.ToMove(match)!;
             MatchEnding.Finish(match, MatchPlayers.Other(match, late), MatchEndReason.TimedOut, deadline);
+            return true;
+        }
+
+        if (match.Status == MatchStatus.Placing && match.MoveDeadline is { } placeBy && now >= placeBy)
+        {
+            // one fleet is there: its owner waited long enough and wins. None: nobody started.
+            if (match.CreatorFleet is not null) MatchEnding.Finish(match, match.CreatorId, MatchEndReason.TimedOut, placeBy);
+            else if (match.OpponentFleet is not null) MatchEnding.Finish(match, match.OpponentId, MatchEndReason.TimedOut, placeBy);
+            else MatchEnding.Cancel(match, MatchEndReason.FleetsNotPlaced, placeBy);
             return true;
         }
 

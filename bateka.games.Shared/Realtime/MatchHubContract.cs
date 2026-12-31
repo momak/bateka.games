@@ -9,14 +9,17 @@ public static class MatchHubContract
     /// <summary>Relative to the API's base address; the server maps it with a leading slash.</summary>
     public const string Path = "api/hubs/matches";
 
-    /// <summary>Client → server: send me this match's updates (argument: the match id).</summary>
+    /// <summary>Client → server: tell me when this invite closes (argument: the match id).</summary>
     public const string Watch = "Watch";
 
     /// <summary>Client → server: stop sending them.</summary>
     public const string Unwatch = "Unwatch";
 
-    /// <summary>Server → client: a watched match changed (argument: the new MatchDto).</summary>
-    public const string MatchUpdated = "MatchUpdated";
+    /// <summary>
+    /// Server → client, to everyone watching: this match isn't an open invite any more (argument: its
+    /// id). For people who have the link open but didn't get the seat — they may not see the match.
+    /// </summary>
+    public const string InviteClosed = "InviteClosed";
 
     /// <summary>
     /// Server → client, to each player (and the invited one) on any page: one of my matches changed —

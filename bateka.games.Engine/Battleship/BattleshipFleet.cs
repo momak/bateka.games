@@ -6,6 +6,9 @@ namespace bateka.games.Engine.Battleship;
 /// </summary>
 public sealed class BattleshipFleet
 {
+    /// <summary>Added to a ship's start in <see cref="ToCodes"/> when it points down.</summary>
+    private const int DownCode = BattleshipRules.CellCount;
+
     private readonly Dictionary<ShipKind, ShipPlacement> _ships;
 
     private BattleshipFleet(Dictionary<ShipKind, ShipPlacement> ships) => _ships = ships;
@@ -18,28 +21,48 @@ public sealed class BattleshipFleet
     public static BattleshipFleet CreateRandom(Random random)
     {
         var fleet = new BattleshipFleet([]);
-        foreach (var ship in BattleshipRules.Ships)
-        {
-            // there is always room: the ships before it cover at most 15 cells
-            var spots = AllPlacements(ship).Where(fleet.Fits).ToList();
-            fleet._ships[ship] = spots[random.Next(spots.Count)];
-        }
-
+        fleet.Shuffle(random);
         return fleet;
     }
 
-    /// <summary>The fleet with exactly these ships, or null when one is missing, off the board or overlapping.</summary>
+    /// <summary>A new random layout.</summary>
+    public void Shuffle(Random random)
+    {
+        _ships.Clear();
+        foreach (var ship in BattleshipRules.Ships)
+        {
+            // there is always room: the ships before it cover at most 15 cells
+            var spots = AllPlacements(ship).Where(Fits).ToList();
+            _ships[ship] = spots[random.Next(spots.Count)];
+        }
+    }
+
+    /// <summary>
+    /// The fleet with exactly these ships, or null when one is missing, unknown, off the board or
+    /// overlapping — so it's safe to call with whatever a client sent.
+    /// </summary>
     public static BattleshipFleet? From(IEnumerable<ShipPlacement> ships)
     {
         var fleet = new BattleshipFleet([]);
         foreach (var ship in ships)
         {
+            if (ship is null || !Enum.IsDefined(ship.Ship)) return null;
             if (fleet._ships.ContainsKey(ship.Ship) || !fleet.Fits(ship)) return null;
             fleet._ships[ship.Ship] = ship;
         }
 
         return fleet._ships.Count == BattleshipRules.Ships.Count ? fleet : null;
     }
+
+    /// <summary>One number per ship, longest first, for storing: its start, plus 100 when it points down.</summary>
+    public IReadOnlyList<int> ToCodes() =>
+        Ships.Select(ship => ship.Start + (ship.Horizontal ? 0 : DownCode)).ToList();
+
+    /// <summary>The fleet <see cref="ToCodes"/> described, or null when they aren't a legal one.</summary>
+    public static BattleshipFleet? FromCodes(IReadOnlyList<int> codes) =>
+        codes.Count == BattleshipRules.Ships.Count
+            ? From(codes.Select((code, i) => new ShipPlacement(BattleshipRules.Ships[i], code % DownCode, code < DownCode)))
+            : null;
 
     /// <summary>The ship on a cell, or null for water.</summary>
     public ShipKind? ShipAt(int cell)

@@ -103,6 +103,9 @@ namespace bateka.games.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.PrimitiveCollection<List<int>>("CreatorFleet")
+                        .HasColumnType("integer[]");
+
                     b.Property<string>("CreatorId")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -136,6 +139,9 @@ namespace bateka.games.Data.Migrations
 
                     b.PrimitiveCollection<List<int>>("Moves")
                         .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.PrimitiveCollection<List<int>>("OpponentFleet")
                         .HasColumnType("integer[]");
 
                     b.Property<string>("OpponentId")

@@ -7,10 +7,11 @@ using Microsoft.AspNetCore.SignalR;
 namespace bateka.games.Api.Hubs;
 
 /// <summary>
-/// Live updates of online matches. It only lets a connection watch a match; moves and everything
-/// else go through MatchesController, and MatchService pushes the result here
-/// (<see cref="MatchHubNotifier"/>). The connection's user is the one ForwardedUserMiddleware put on
-/// the request that opened it (Bateka.BFF forwards X-Bateka-User-Id on the WebSocket upgrade too).
+/// Live updates of online matches. Players get theirs just by being connected; watching a match only
+/// adds the news that its invite closed. Everything else goes through MatchesController, and
+/// MatchService pushes the result here (<see cref="MatchHubNotifier"/>). The connection's user is the
+/// one ForwardedUserMiddleware put on the request that opened it (Bateka.BFF forwards
+/// X-Bateka-User-Id on the WebSocket upgrade too).
 /// </summary>
 public sealed class MatchHub(IMatchRepository matches) : Hub
 {

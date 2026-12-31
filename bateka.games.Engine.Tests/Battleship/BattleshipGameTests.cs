@@ -37,7 +37,7 @@ public sealed class BattleshipGameTests
         Assert.True(game.IsAiTurn);
         Assert.False(game.Fire(Water(game.EnemySea)));
         Assert.True(game.AiFire());
-        Assert.Equal(BattleshipPlayer.Computer, game.LastShot!.By);
+        Assert.Equal(BattleshipPlayer.Opponent, game.LastShot!.By);
     }
 
     [Fact]

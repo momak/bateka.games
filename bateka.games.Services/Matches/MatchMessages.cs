@@ -8,6 +8,8 @@ public static class MatchMessages
     public const string AlreadyTaken = "Someone else already joined this match.";
     public const string NoLongerOpen = "This invite is no longer open.";
     public const string NotPlaying = "This match isn't being played.";
+    public const string NotPlacing = "This match isn't waiting for fleets.";
+    public const string AlreadyPlaced = "Your fleet is already placed.";
     public const string NotYourTurn = "It's not your turn.";
     public const string TimeUp = "Your time for this move ran out.";
     public const string OffTheBoard = "That's not on the board.";

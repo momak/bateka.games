@@ -32,9 +32,8 @@ public sealed class MatchClockService(
             // conflict: the other side saved first — the next tick sees their version
             if (!await matches.TrySaveChangesAsync(ct)) continue;
 
-            var people = MatchPlayers.UserIds(match);
-            var names = await directory.GetNamesAsync(people, ct);
-            await notifier.MatchChangedAsync(MatchMapper.ToDto(match, names), people, ct);
+            var names = await directory.GetNamesAsync(MatchPlayers.UserIds(match), ct);
+            await notifier.MatchChangedAsync(match.Id, MatchMapper.ViewsOf(match, names), ct);
             ended++;
         }
 

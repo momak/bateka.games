@@ -22,6 +22,8 @@ public sealed class MatchConfiguration : IEntityTypeConfiguration<Match>
 
         // integer[] in Postgres
         b.Property(x => x.Moves);
+        b.Property(x => x.CreatorFleet);
+        b.Property(x => x.OpponentFleet);
 
         // xmin as concurrency token (Npgsql maps a uint row version to the system column)
         b.Property(x => x.Version).IsRowVersion();
@@ -31,7 +33,7 @@ public sealed class MatchConfiguration : IEntityTypeConfiguration<Match>
         b.HasIndex(x => new { x.OpponentId, x.Status });
         b.HasIndex(x => new { x.InvitedId, x.Status });
 
-        // the clock: playing matches past their deadline, waiting invites past their lifetime
+        // the clock: playing and placing matches past their deadline, waiting invites past their lifetime
         b.HasIndex(x => new { x.Status, x.MoveDeadline });
         b.HasIndex(x => new { x.Status, x.CreatedAt });
     }

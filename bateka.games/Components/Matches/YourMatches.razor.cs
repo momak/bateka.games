@@ -1,3 +1,4 @@
+using bateka.games.Presentation;
 using bateka.games.Services;
 using bateka.games.Shared.Contracts.Matches;
 using Bateka.UI.Components.Common;
@@ -39,9 +40,9 @@ public partial class YourMatches : BusyComponentBase, IAsyncDisposable
 
     private void Refresh() =>
         _open = _all
-            .Where(m => m.Status is MatchStatus.Waiting or MatchStatus.Playing)
-            .OrderByDescending(m => m.PlayerToMove == _me || (m.Status == MatchStatus.Waiting && m.Invited == _me))
-            .ThenByDescending(m => m.Status == MatchStatus.Playing)
+            .Where(m => m.Status is MatchStatus.Waiting or MatchStatus.Placing or MatchStatus.Playing)
+            .OrderByDescending(m => m.PlayerToMove == _me || MatchFormat.MustPlaceFleet(m) || (m.Status == MatchStatus.Waiting && m.Invited == _me))
+            .ThenByDescending(m => m.Status is MatchStatus.Placing or MatchStatus.Playing)
             .ThenBy(m => m.CreatedAt)
             .ToList();
 

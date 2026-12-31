@@ -6,8 +6,12 @@ namespace bateka.games.Services.Matches;
 
 public static class MatchMapper
 {
-    /// <summary>The match as sent to the players: names instead of user ids.</summary>
-    public static MatchDto ToDto(Match match, UserNames names) => new()
+    /// <summary>One dto per person it concerns, by user id: in Battleship each may see something else.</summary>
+    public static IReadOnlyDictionary<string, MatchDto> ViewsOf(Match match, UserNames names) =>
+        MatchPlayers.UserIds(match).ToDictionary(userId => userId, userId => ToDto(match, names, userId));
+
+    /// <summary>The match as <paramref name="viewerId"/> may see it, with names instead of user ids.</summary>
+    public static MatchDto ToDto(Match match, UserNames names, string viewerId) => new()
     {
         Id = match.Id,
         Game = match.Game,
@@ -18,6 +22,7 @@ public static class MatchMapper
         Invited = names.OfOrNull(match.InvitedId),
         FirstPlayer = names.OfOrNull(match.FirstPlayerId),
         PlayerToMove = names.OfOrNull(MatchPlayers.ToMove(match)),
+        Battleship = BattleshipViews.For(match, viewerId),
         Moves = [.. match.Moves],
         MoveSeconds = match.MoveSeconds,
         MoveDeadline = match.MoveDeadline,

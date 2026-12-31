@@ -15,7 +15,7 @@ public sealed class MatchesController(MatchService matches) : ControllerBase
     public async Task<IActionResult> Create(CreateMatchRequest request, CancellationToken ct) =>
         this.ToCreatedResult(await matches.CreateAsync(request, ct));
 
-    /// <summary>Waiting and playing matches, then the latest ended ones.</summary>
+    /// <summary>Open matches, then the latest ended ones.</summary>
     [HttpGet(MatchRoutes.Mine)]
     public async Task<ActionResult<IReadOnlyList<MatchDto>>> Mine(CancellationToken ct) =>
         Ok(await matches.ListMineAsync(ct));
@@ -27,6 +27,11 @@ public sealed class MatchesController(MatchService matches) : ControllerBase
     [HttpPost(MatchRoutes.Join)]
     public async Task<IActionResult> Join(Guid id, CancellationToken ct) =>
         this.ToActionResult(await matches.JoinAsync(id, ct));
+
+    /// <summary>Battleship: your ships, before the first shot.</summary>
+    [HttpPost(MatchRoutes.Fleet)]
+    public async Task<IActionResult> PlaceFleet(Guid id, PlaceFleetRequest request, CancellationToken ct) =>
+        this.ToActionResult(await matches.PlaceFleetAsync(id, request, ct));
 
     [HttpPost(MatchRoutes.Moves)]
     public async Task<IActionResult> Move(Guid id, MakeMoveRequest request, CancellationToken ct) =>

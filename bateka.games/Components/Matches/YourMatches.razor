@@ -19,6 +19,10 @@
                         {
                             <MudChip T="string" Size="Size.Small" Color="Color.Secondary">Invite</MudChip>
                         }
+                        else if (MatchFormat.MustPlaceFleet(match))
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Primary">Place fleet</MudChip>
+                        }
                         <MudText Typo="Typo.body2">
                             <b>@GameNames.Of(match.Game)</b> · @MatchFormat.ListLine(match, _me)
                         </MudText>

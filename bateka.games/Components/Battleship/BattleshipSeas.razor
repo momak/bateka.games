@@ -1,0 +1,15 @@
+@* Both seas during a game: theirs to shoot at, yours to watch — each with the ships still afloat. *@
+<div class="seas">
+    <div class="seas__enemy">
+        <div class="seas__title">Their sea · @YourShots @(YourShots == 1 ? "shot" : "shots")</div>
+        <BattleshipGrid Label="Their sea" Cells="EnemyCells" Ships="EnemyShips"
+                        LastCell="LastCellOf(BattleshipPlayer.You)" Enabled="CanFire" OnCell="OnFire" />
+        <FleetStatus Label="Their fleet" Sunk="SunkIn(EnemyCells, EnemyShips)" />
+    </div>
+    <div class="seas__own">
+        <div class="seas__title">Your sea</div>
+        <BattleshipGrid Label="Your sea" Compact="true" Cells="YourCells" Ships="YourShips"
+                        LastCell="LastCellOf(BattleshipPlayer.Opponent)" />
+        <FleetStatus Label="Your fleet" Sunk="SunkIn(YourCells, YourShips)" />
+    </div>
+</div>

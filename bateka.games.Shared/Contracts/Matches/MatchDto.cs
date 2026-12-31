@@ -3,9 +3,10 @@ using bateka.games.Shared.Contracts.Games;
 namespace bateka.games.Shared.Contracts.Matches;
 
 /// <summary>
-/// A match as both players (and, while it's waiting, anyone with the link) see it. The same object
-/// goes to both players, so it has no "you": the client compares the names with its own user.
-/// The board itself is <see cref="Moves"/> replayed with <c>MatchRules</c>.
+/// A match as its players (and, while it's waiting, anyone with the link) see it. Everything but
+/// <see cref="Battleship"/> is the same for both, so it has no "you": the client compares the names
+/// with its own user. The board itself is <see cref="Moves"/> replayed with <c>MatchRules</c> —
+/// except in Battleship, where only the server knows both fleets.
 /// </summary>
 public sealed record MatchDto
 {
@@ -32,13 +33,17 @@ public sealed record MatchDto
     /// <summary>Whose turn it is; null unless playing.</summary>
     public string? PlayerToMove { get; init; }
 
-    /// <summary>Every move so far, in order: a square (0–8), a column (0–6) or a line (Dots and Boxes).</summary>
+    /// <summary>Battleship, for the player this was sent to; null for the other games and before the fleets.</summary>
+    public BattleshipViewDto? Battleship { get; init; }
+
+    /// <summary>Every move so far, in order: a square (0–8), a column (0–6), a line (Dots and Boxes) or a cell (Battleship).</summary>
     public IReadOnlyList<int> Moves { get; init; } = [];
 
     /// <summary>Time for each move (one of <c>MatchLimits.MoveSecondsOptions</c>).</summary>
     public int MoveSeconds { get; init; }
 
-    /// <summary>When the player to move runs out of time (UTC); null unless playing.</summary>
+    /// <summary>When the player to move runs out of time (UTC); null unless playing
+    /// (or placing fleets: then it counts for both).</summary>
     public DateTime? MoveDeadline { get; init; }
 
     public string? Winner { get; init; }

@@ -36,10 +36,16 @@ public static class MatchFormat
     public static string? OpponentOf(MatchDto match, string me) =>
         match.Creator == me ? match.Opponent : match.Creator;
 
+    /// <summary>Battleship: the game waits for my ships.</summary>
+    public static bool MustPlaceFleet(MatchDto match) =>
+        match is { Status: MatchStatus.Placing, Battleship.YourShips: null };
+
     /// <summary>"X — you move first" / "O" / "Red …" / "blue …" for the player's own seat.</summary>
     public static string YourSeat(MatchDto match, string me)
     {
         var first = match.FirstPlayer == me;
+        if (match.Game == GameKind.Battleship) return first ? "You shoot first" : $"{match.FirstPlayer} shoots first";
+
         var mark = match.Game switch
         {
             GameKind.TicTacToe => first ? "X" : "O",
@@ -54,10 +60,14 @@ public static class MatchFormat
     {
         MatchStatus.Waiting when match.Creator == me => match.Invited is { } invited ? $"Waiting for {invited}" : Waiting,
         MatchStatus.Waiting => $"{match.Creator} invites you to play",
+        MatchStatus.Placing => MustPlaceFleet(match) ? "Place your fleet" : $"Waiting for {OpponentOf(match, me)}'s fleet",
         MatchStatus.Playing => match.PlayerToMove == me ? "Your turn" : $"{match.PlayerToMove}'s turn",
-        MatchStatus.Cancelled => match.EndReason == MatchEndReason.InviteExpired
-            ? "Nobody joined in time"
-            : "The invite was withdrawn",
+        MatchStatus.Cancelled => match.EndReason switch
+        {
+            MatchEndReason.InviteExpired => "Nobody joined in time",
+            MatchEndReason.FleetsNotPlaced => "Nobody placed a fleet in time",
+            _ => match.Opponent is null ? "The invite was withdrawn" : "The match was called off"
+        },
         _ => Result(match, me)
     };
 
@@ -80,6 +90,9 @@ public static class MatchFormat
     {
         MatchStatus.Waiting when match.Creator == me => match.Invited is { } invited ? $"Invite sent to {invited}" : "Invite sent — waiting",
         MatchStatus.Waiting => $"Invite from {match.Creator}",
+        MatchStatus.Placing => MustPlaceFleet(match)
+            ? $"Place your fleet vs {OpponentOf(match, me)}"
+            : $"Waiting for {OpponentOf(match, me)}'s fleet",
         MatchStatus.Playing => match.PlayerToMove == me
             ? $"Your turn vs {OpponentOf(match, me)}"
             : $"{OpponentOf(match, me)}'s turn",

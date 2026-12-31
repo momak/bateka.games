@@ -1,0 +1,19 @@
+@* Placing a fleet by tapping: the grid with Rotate and Shuffle. Used against the computer and online. *@
+<MudText Typo="Typo.h6">Place your fleet</MudText>
+<MudText Typo="Typo.body2" Align="Align.Center" Color="@(_hint is null ? Color.Default : Color.Warning)">
+    @(_hint ?? Help)
+</MudText>
+
+<BattleshipGrid Label="Your fleet" Ships="Fleet.Ships" Selected="_selected" Enabled="!Disabled" OnCell="OnCell" />
+
+<MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="flex-wrap">
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.RotateRight"
+               Disabled="Disabled || _selected is null" OnClick="RotateSelected">
+        Rotate
+    </MudButton>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Shuffle" Disabled="Disabled" OnClick="Shuffle">
+        Shuffle
+    </MudButton>
+</MudStack>

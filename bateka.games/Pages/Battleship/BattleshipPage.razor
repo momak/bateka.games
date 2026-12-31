@@ -2,8 +2,10 @@
 @inherits BusyComponentBase
 @implements IDisposable
 @using bateka.games.Components.Battleship
+@using bateka.games.Components.Matches
 @using bateka.games.Engine
 @using bateka.games.Engine.Battleship
+@using bateka.games.Shared.Contracts.Games
 
 <PageTitle>Battleship · Bateka games</PageTitle>
 
@@ -56,24 +58,7 @@
     {
         <MudPaper Elevation="2" Class="pa-4 rounded-xl" Style="max-width:500px; width:100%;">
             <MudStack Spacing="3" AlignItems="AlignItems.Center">
-                <MudText Typo="Typo.h6">Place your fleet</MudText>
-                <MudText Typo="Typo.body2" Align="Align.Center" Color="@(_hint is null ? Color.Default : Color.Warning)">
-                    @(_hint ?? SetupHelp)
-                </MudText>
-
-                <BattleshipGrid Label="Your fleet" Ships="_fleet.Ships" Selected="_selected" Enabled="true" OnCell="OnSetupCell" />
-
-                <MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="flex-wrap">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary"
-                               StartIcon="@Icons.Material.Filled.RotateRight"
-                               Disabled="_selected is null" OnClick="RotateSelected">
-                        Rotate
-                    </MudButton>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary"
-                               StartIcon="@Icons.Material.Filled.Shuffle" OnClick="ShuffleFleet">
-                        Shuffle
-                    </MudButton>
-                </MudStack>
+                <FleetPlacer Fleet="_fleet" />
 
                 <MudText Typo="Typo.h6">Difficulty</MudText>
                 <MudChipSet T="Difficulty" @bind-SelectedValue="_difficulty" SelectionMode="SelectionMode.SingleSelection" CheckMark="false">
@@ -92,25 +77,16 @@
                 </MudButton>
             </MudStack>
         </MudPaper>
+
+        <OnlineMatchStarter Game="GameKind.Battleship" />
     }
     else
     {
         <MudText Typo="Typo.h6" Align="Align.Center" Color="@StatusColor" aria-live="polite">@StatusMessage</MudText>
 
-        <div class="seas">
-            <div class="seas__enemy">
-                <div class="seas__title">Their sea · @_game.YourShots @(_game.YourShots == 1 ? "shot" : "shots")</div>
-                <BattleshipGrid Label="Their sea" Cells="_game.EnemySea.Cells()" Ships="EnemyShips"
-                                LastCell="LastCellOf(BattleshipPlayer.You)" Enabled="CanFire" OnCell="OnFireAsync" />
-                <FleetStatus Label="Their fleet" Sea="_game.EnemySea" />
-            </div>
-            <div class="seas__own">
-                <div class="seas__title">Your sea</div>
-                <BattleshipGrid Label="Your sea" Compact="true" Cells="_game.YourSea.Cells()" Ships="_game.YourSea.Fleet.Ships"
-                                LastCell="LastCellOf(BattleshipPlayer.Computer)" />
-                <FleetStatus Label="Your fleet" Sea="_game.YourSea" />
-            </div>
-        </div>
+        <BattleshipSeas EnemyCells="_game.EnemySea.Cells()" EnemyShips="EnemyShips"
+                        YourCells="_game.YourSea.Cells()" YourShips="_game.YourSea.Fleet.Ships"
+                        LastShot="_game.LastShot" CanFire="CanFire" OnFire="OnFireAsync" />
 
         <MudStack Row="true" Spacing="2" Justify="Justify.Center" Class="flex-wrap">
             @if (_game.IsOver)

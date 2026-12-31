@@ -9,12 +9,14 @@ public static class MatchRoutes
     public const string ById = $"{Base}/{{id:guid}}";
     public const string Join = $"{ById}/join";
     public const string Moves = $"{ById}/moves";
+    public const string Fleet = $"{ById}/fleet";
     public const string Resign = $"{ById}/resign";
     public const string Rematch = $"{ById}/rematch";
 
     public static string For(Guid id) => $"{Base}/{id}";
     public static string JoinFor(Guid id) => $"{For(id)}/join";
     public static string MovesFor(Guid id) => $"{For(id)}/moves";
+    public static string FleetFor(Guid id) => $"{For(id)}/fleet";
     public static string ResignFor(Guid id) => $"{For(id)}/resign";
     public static string RematchFor(Guid id) => $"{For(id)}/rematch";
 }

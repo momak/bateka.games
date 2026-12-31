@@ -21,8 +21,10 @@
     {
         <MudPaper Elevation="0" Class="bateka-panel pa-4">
             <MudStack Spacing="2" AlignItems="AlignItems.Center">
-                <MudText Typo="Typo.h6">This match isn't available</MudText>
-                <MudText Typo="Typo.body2" Class="mud-text-secondary">It may have been someone else's, or the link is wrong.</MudText>
+                <MudText Typo="Typo.h6">@(_inviteClosed ? "This invite isn't open any more" : "This match isn't available")</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">
+                    @(_inviteClosed ? "Someone else joined first, or it was withdrawn." : "It may have been someone else's, or the link is wrong.")
+                </MudText>
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="@PageRoutes.Games">Back to games</MudButton>
             </MudStack>
         </MudPaper>
@@ -117,9 +119,9 @@
                 </MudStack>
             </MudPaper>
         }
-        else if (_position is not null)
+        else if (_position is not null || IsBattleshipOn)
         {
-            @* playing or finished: the board (a cancelled invite has none) *@
+            @* playing or finished: the board (a cancelled invite has none). Battleship: placing fleets too *@
             @if (match.FirstPlayer is not null)
             {
                 <MudText Typo="Typo.body2" Class="mud-text-secondary">
@@ -127,7 +129,13 @@
                 </MudText>
             }
 
-            @if (match.Game == GameKind.TicTacToe)
+            @if (match.Battleship is { } battleship)
+            {
+                <BattleshipMatch @key="match.Id" Match="match" View="battleship" OpponentName="@(MatchFormat.OpponentOf(match, _me) ?? "Your opponent")"
+                                 CanFire="CanPlay" OnFire="MoveAsync"
+                                 Busy="IsBusy" Placing="@IsRunning(nameof(PlaceFleetAsync))" OnPlace="PlaceFleetAsync" />
+            }
+            else if (match.Game == GameKind.TicTacToe && _position is not null)
             {
                 <TicTacToeGrid Cells="_position.Cells" WinningCells="_position.WinningCells" CanPlay="CanPlay" OnPlay="MoveAsync" />
             }
@@ -140,12 +148,20 @@
                 <DotsAndBoxesGrid Board="_dots" LastLine="LastMove" Enabled="CanPlay" OnLine="MoveAsync"
                                   OneInitial="@Initial(match.FirstPlayer)" TwoInitial="@Initial(SecondPlayer)" />
             }
-            else
+            else if (_position is not null)
             {
                 <ConnectFourGrid Cells="_position.Cells" WinningCells="_position.WinningCells" CanPlay="CanPlay" OnPlay="MoveAsync" />
             }
 
-            @if (match.Status == MatchStatus.Playing)
+            @if (match.Status == MatchStatus.Placing)
+            {
+                @* no game yet, so nobody loses by leaving *@
+                <BusyButton Variant="Variant.Text" Color="Color.Default"
+                            Busy="@IsRunning(nameof(ResignAsync))" Disabled="IsBusy" OnClick="ResignAsync">
+                    Call it off
+                </BusyButton>
+            }
+            else if (match.Status == MatchStatus.Playing)
             {
                 @if (_confirmResign)
                 {

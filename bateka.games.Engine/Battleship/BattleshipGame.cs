@@ -23,7 +23,7 @@ public sealed class BattleshipGame(BattleshipAi ai, Random random)
 
     public bool IsOver => Winner is not null;
 
-    public bool IsAiTurn => !IsOver && CurrentPlayer == BattleshipPlayer.Computer;
+    public bool IsAiTurn => !IsOver && CurrentPlayer == BattleshipPlayer.Opponent;
 
     public int YourShots => EnemySea.ShotsFired;
 
@@ -59,7 +59,7 @@ public sealed class BattleshipGame(BattleshipAi ai, Random random)
         }
         else if (outcome == ShotOutcome.Miss)
         {
-            CurrentPlayer = CurrentPlayer == BattleshipPlayer.You ? BattleshipPlayer.Computer : BattleshipPlayer.You;
+            CurrentPlayer = CurrentPlayer == BattleshipPlayer.You ? BattleshipPlayer.Opponent : BattleshipPlayer.You;
         }
 
         return true;
